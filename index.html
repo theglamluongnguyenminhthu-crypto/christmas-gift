@@ -2548,3 +2548,1098 @@ window.addEventListener("resize",function(){
 
 </body>
 </html>
+
+<!-- ====================================== -->
+<!-- V6 AI HAND TRACKING                    -->
+<!-- ====================================== -->
+
+<style>
+
+#handToggle {
+    position: fixed;
+    right: 15px;
+    top: 52px;
+    z-index: 45;
+    border-radius: 30px;
+}
+
+#handCamera {
+    position: fixed;
+    right: 18px;
+    bottom: 140px;
+    width: 220px;
+    aspect-ratio: 4/3;
+    border: 1px solid #c8a96b;
+    border-radius: 12px;
+    background: #050805;
+    overflow: hidden;
+    z-index: 40;
+    display: none;
+    box-shadow: 0 0 25px #c8a96b22;
+}
+
+#handVideo {
+    display: none;
+}
+
+#handCanvas {
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+}
+
+#gestureLabel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    background: rgba(0,0,0,.7);
+    color: #e8d9b4;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+#handGuide {
+    position: fixed;
+    left: 15px;
+    top: 65px;
+    z-index: 45;
+    display: none;
+    max-width: 220px;
+    padding: 15px;
+    background: rgba(5,10,7,.85);
+    border: 1px solid #73664a;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.9;
+    backdrop-filter: blur(12px);
+}
+
+#handGuide strong {
+    color: #e8d9b4;
+    letter-spacing: 2px;
+}
+
+@media(max-width:600px) {
+
+    #handCamera {
+        width: 140px;
+        bottom: 155px;
+        right: 10px;
+    }
+
+    #handGuide {
+        top: 115px;
+        max-width: 155px;
+        font-size: 9px;
+    }
+
+}
+
+</style>
+
+<button id="handToggle">
+    ✋ ENABLE HAND CONTROL
+</button>
+
+<div id="handCamera">
+
+    <video id="handVideo"
+           autoplay
+           muted
+           playsinline>
+    </video>
+
+    <canvas id="handCanvas"
+            width="640"
+            height="480">
+    </canvas>
+
+    <div id="gestureLabel">
+        SHOW YOUR HAND
+    </div>
+
+</div>
+
+<div id="handGuide">
+
+    <strong>GESTURE CONTROL</strong>
+
+    <div>✊ Fist — Christmas tree</div>
+    <div>🖐 Open palm — Galaxy</div>
+    <div>☝ Index — Rainbow spiral</div>
+    <div>✌ Peace — Change color</div>
+    <div>🤏 Pinch — Zoom</div>
+    <div>↔ Move hand — Rotate</div>
+    <div>🙌 Two hands — Zoom</div>
+    <div>♡ Two-hand heart — Heart</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js"></script>
+
+<script>
+
+(() => {
+
+const handButton =
+    document.getElementById("handToggle");
+
+const handVideo =
+    document.getElementById("handVideo");
+
+const handCanvas =
+    document.getElementById("handCanvas");
+
+const handCtx =
+    handCanvas.getContext("2d");
+
+const handCamera =
+    document.getElementById("handCamera");
+
+const handGuide =
+    document.getElementById("handGuide");
+
+const gestureLabel =
+    document.getElementById("gestureLabel");
+
+let handEnabled = false;
+let handStarting = false;
+let handStream = null;
+let handsAI = null;
+let session = 0;
+
+let lastGestureTime = 0;
+let gestureCandidate = "";
+let gestureFrames = 0;
+let lastTriggeredGesture = "";
+
+let previousHandX = null;
+let previousPinchY = null;
+let previousTwoHandDistance = null;
+
+let colorIndex = 0;
+let currentShape = "tree";
+let targetShape = "tree";
+
+let shapeTransition = 1;
+
+const originalPositions =
+    new Float32Array(positions);
+
+const galaxyPositions =
+    new Float32Array(positions.length);
+
+const heartPositions =
+    new Float32Array(positions.length);
+
+const morphStart =
+    new Float32Array(positions.length);
+
+// ======================================
+// GALAXY PARTICLES
+// ======================================
+
+for(let i = 0; i < COUNT; i++) {
+
+    const radius =
+        Math.pow(Math.random(), 0.65) * 8;
+
+    const arm = i % 5;
+
+    const angle =
+        arm * Math.PI * 2 / 5
+        + radius * 0.75
+        + (Math.random() - 0.5) * 0.7;
+
+    galaxyPositions[i * 3] =
+        Math.cos(angle) * radius;
+
+    galaxyPositions[i * 3 + 1] =
+        4.8 + (Math.random() - 0.5)
+        * (1.5 + radius * 0.12);
+
+    galaxyPositions[i * 3 + 2] =
+        Math.sin(angle) * radius;
+
+}
+
+// ======================================
+// HEART PARTICLES
+// ======================================
+
+for(let i = 0; i < COUNT; i++) {
+
+    const t = Math.random() * Math.PI * 2;
+
+    const fill = Math.sqrt(Math.random());
+
+    const x =
+        16 * Math.pow(Math.sin(t), 3);
+
+    const y =
+        13 * Math.cos(t)
+        - 5 * Math.cos(2 * t)
+        - 2 * Math.cos(3 * t)
+        - Math.cos(4 * t);
+
+    heartPositions[i * 3] =
+        x * fill * 0.28;
+
+    heartPositions[i * 3 + 1] =
+        5.2 + y * fill * 0.28;
+
+    heartPositions[i * 3 + 2] =
+        (Math.random() - 0.5)
+        * 1.8 * (1 - fill * 0.65);
+
+}
+
+// ======================================
+// SMOOTH SHAPE TRANSITION
+// ======================================
+
+function changeShape(shape) {
+
+    if(targetShape === shape) return;
+
+    morphStart.set(positions);
+
+    targetShape = shape;
+
+    shapeTransition = 0;
+
+    if(shape === "heart") {
+
+        uniforms.uMode.value = 3;
+
+    } else if(shape === "galaxy") {
+
+        uniforms.uMode.value = 5;
+
+    } else {
+
+        uniforms.uMode.value = colorIndex;
+    }
+}
+
+function updateMorph(delta) {
+
+    if(shapeTransition >= 1) return;
+
+    shapeTransition = Math.min(
+        1,
+        shapeTransition + delta / 2.2
+    );
+
+    const p = shapeTransition;
+
+    const ease = p * p * (3 - 2 * p);
+
+    let destination = originalPositions;
+
+    if(targetShape === "galaxy") {
+
+        destination = galaxyPositions;
+    }
+
+    if(targetShape === "heart") {
+
+        destination = heartPositions;
+    }
+
+    for(let i = 0; i < positions.length; i++) {
+
+        positions[i] =
+            morphStart[i]
+            + (destination[i] - morphStart[i])
+            * ease;
+    }
+
+    geometry.attributes.position.needsUpdate = true;
+
+    if(shapeTransition >= 1) {
+
+        currentShape = targetShape;
+    }
+}
+
+// ======================================
+// HAND GEOMETRY
+// ======================================
+
+function distance(a, b) {
+
+    return Math.hypot(
+        a.x - b.x,
+        a.y - b.y,
+        (a.z || 0) - (b.z || 0)
+    );
+}
+
+function distance2D(a, b) {
+
+    return Math.hypot(
+        a.x - b.x,
+        a.y - b.y
+    );
+}
+
+function fingerExtended(hand, tip, pip, mcp) {
+
+    const wrist = hand[0];
+
+    const a = hand[tip];
+    const b = hand[pip];
+    const c = hand[mcp];
+
+    const ux = a.x - b.x;
+    const uy = a.y - b.y;
+    const uz = a.z - b.z;
+
+    const vx = c.x - b.x;
+    const vy = c.y - b.y;
+    const vz = c.z - b.z;
+
+    const dot =
+        ux * vx + uy * vy + uz * vz;
+
+    const lengths =
+        Math.hypot(ux, uy, uz)
+        * Math.hypot(vx, vy, vz);
+
+    const angleCos =
+        dot / Math.max(lengths, 0.00001);
+
+    return (
+        angleCos < -0.65
+        && distance(a, wrist)
+        > distance(b, wrist) * 1.12
+    );
+}
+
+function getFingers(hand) {
+
+    return [
+
+        fingerExtended(hand, 8, 6, 5),
+
+        fingerExtended(hand, 12, 10, 9),
+
+        fingerExtended(hand, 16, 14, 13),
+
+        fingerExtended(hand, 20, 18, 17)
+
+    ];
+}
+
+function palmSize(hand) {
+
+    return Math.max(
+        distance(hand[0], hand[9]),
+        0.035
+    );
+}
+
+function isPinching(hand) {
+
+    return distance(hand[4], hand[8])
+        / palmSize(hand) < 0.28;
+}
+
+function isHeart(h1, h2) {
+
+    const size =
+        (palmSize(h1) + palmSize(h2)) / 2;
+
+    const indexGap =
+        distance2D(h1[8], h2[8]);
+
+    const thumbGap =
+        distance2D(h1[4], h2[4]);
+
+    const verticalGap =
+        (h1[4].y + h2[4].y) / 2
+        - (h1[8].y + h2[8].y) / 2;
+
+    return (
+        indexGap < size * 0.42
+        && thumbGap < size * 0.48
+        && verticalGap > size * 0.12
+    );
+}
+
+// ======================================
+// CAMERA ROTATION AND ZOOM
+// ======================================
+
+function rotateTree(amount) {
+
+    const offset =
+        camera.position.clone()
+        .sub(controls.target);
+
+    offset.applyAxisAngle(
+
+        new THREE.Vector3(0, 1, 0),
+
+        amount
+
+    );
+
+    camera.position.copy(
+
+        controls.target.clone().add(offset)
+
+    );
+}
+
+function zoomTree(factor) {
+
+    const offset =
+        camera.position.clone()
+        .sub(controls.target);
+
+    const newDistance =
+        THREE.MathUtils.clamp(
+
+            offset.length() * factor,
+
+            2,
+
+            55
+
+        );
+
+    offset.setLength(newDistance);
+
+    camera.position.copy(
+
+        controls.target.clone().add(offset)
+
+    );
+}
+
+// ======================================
+// GESTURE COOLDOWN
+// ======================================
+
+function triggerGesture(name, action) {
+
+    if(gestureCandidate !== name) {
+
+        gestureCandidate = name;
+        gestureFrames = 1;
+
+        return;
+    }
+
+    gestureFrames++;
+
+    if(gestureFrames < 5) return;
+
+    if(lastTriggeredGesture === name) return;
+
+    const now = performance.now();
+
+    if(now - lastGestureTime < 1300) return;
+
+    lastGestureTime = now;
+
+    lastTriggeredGesture = name;
+
+    action();
+}
+
+function resetGesture() {
+
+    gestureCandidate = "";
+    gestureFrames = 0;
+    lastTriggeredGesture = "";
+}
+
+function setGestureLabel(text) {
+
+    gestureLabel.textContent = text;
+}
+
+// ======================================
+// SINGLE HAND
+// ======================================
+
+function processSingleHand(hand) {
+
+    const fingers = getFingers(hand);
+
+    const count =
+        fingers.filter(Boolean).length;
+
+    const centerX = 1 - hand[9].x;
+
+    previousTwoHandDistance = null;
+
+    if(isPinching(hand) && count > 0) {
+
+        setGestureLabel("PINCH · ZOOM");
+
+        resetGesture();
+
+        const y = hand[8].y;
+
+        if(previousPinchY !== null) {
+
+            const movement =
+                y - previousPinchY;
+
+            zoomTree(
+                Math.exp(movement * 3.5)
+            );
+        }
+
+        previousPinchY = y;
+        previousHandX = null;
+
+        return;
+    }
+
+    previousPinchY = null;
+
+    if(count === 0) {
+
+        setGestureLabel("CHRISTMAS TREE");
+
+        triggerGesture("fist", () => {
+
+            changeShape("tree");
+
+        });
+
+    } else if(count === 4) {
+
+        setGestureLabel("GALAXY MODE");
+
+        triggerGesture("palm", () => {
+
+            changeShape("galaxy");
+
+        });
+
+    } else if(
+
+        fingers[0]
+        && !fingers[1]
+        && !fingers[2]
+        && !fingers[3]
+
+    ) {
+
+        setGestureLabel("RAINBOW SPIRAL");
+
+        triggerGesture("index", () => {
+
+            changeShape("tree");
+
+            startSpiral();
+
+        });
+
+    } else if(
+
+        fingers[0]
+        && fingers[1]
+        && !fingers[2]
+        && !fingers[3]
+
+    ) {
+
+        setGestureLabel("CHANGE COLOR");
+
+        triggerGesture("peace", () => {
+
+            colorIndex = (colorIndex + 1) % 7;
+
+            changeColor(colorIndex);
+
+        });
+
+    } else {
+
+        setGestureLabel("MOVE HAND · ROTATE");
+
+        resetGesture();
+    }
+
+    if(previousHandX !== null) {
+
+        const movement =
+            centerX - previousHandX;
+
+        if(Math.abs(movement) > 0.002) {
+
+            rotateTree(movement * 3.2);
+        }
+    }
+
+    previousHandX = centerX;
+}
+
+// ======================================
+// TWO HANDS
+// ======================================
+
+function processTwoHands(h1, h2) {
+
+    previousHandX = null;
+    previousPinchY = null;
+
+    if(isHeart(h1, h2)) {
+
+        setGestureLabel("LOVE MODE ♡");
+
+        previousTwoHandDistance = null;
+
+        triggerGesture("heart", () => {
+
+            changeShape("heart");
+
+        });
+
+        return;
+    }
+
+    const separation =
+        distance2D(h1[9], h2[9]);
+
+    setGestureLabel("TWO HANDS · ZOOM");
+
+    resetGesture();
+
+    if(previousTwoHandDistance !== null) {
+
+        const movement =
+            separation - previousTwoHandDistance;
+
+        zoomTree(
+            Math.exp(-movement * 4)
+        );
+    }
+
+    previousTwoHandDistance = separation;
+}
+
+// ======================================
+// CAMERA PREVIEW
+// ======================================
+
+function onHandResults(results) {
+
+    if(!handEnabled) return;
+
+    handCtx.save();
+
+    handCtx.clearRect(
+        0, 0,
+        handCanvas.width,
+        handCanvas.height
+    );
+
+    handCtx.drawImage(
+
+        results.image,
+
+        0, 0,
+
+        handCanvas.width,
+
+        handCanvas.height
+
+    );
+
+    const landmarks =
+        results.multiHandLandmarks || [];
+
+    for(const hand of landmarks) {
+
+        if(typeof drawConnectors === "function") {
+
+            drawConnectors(
+
+                handCtx,
+
+                hand,
+
+                HAND_CONNECTIONS,
+
+                {
+                    color: "#ffffff",
+                    lineWidth: 2
+                }
+
+            );
+        }
+
+        if(typeof drawLandmarks === "function") {
+
+            drawLandmarks(
+
+                handCtx,
+
+                hand,
+
+                {
+                    color: "#e8d9b4",
+                    lineWidth: 1,
+                    radius: 3
+                }
+
+            );
+        }
+    }
+
+    handCtx.restore();
+
+    if(landmarks.length === 0) {
+
+        setGestureLabel("SHOW YOUR HAND");
+
+        previousHandX = null;
+
+        previousPinchY = null;
+
+        previousTwoHandDistance = null;
+
+        resetGesture();
+
+        return;
+    }
+
+    if(landmarks.length === 1) {
+
+        processSingleHand(landmarks[0]);
+
+    } else {
+
+        processTwoHands(
+
+            landmarks[0],
+
+            landmarks[1]
+
+        );
+    }
+}
+
+// ======================================
+// AI CAMERA LOOP
+// ======================================
+
+async function cameraLoop(token) {
+
+    if(!handEnabled || token !== session) {
+
+        return;
+    }
+
+    try {
+
+        if(handVideo.readyState >= 2) {
+
+            await handsAI.send({
+
+                image: handVideo
+
+            });
+        }
+
+    } catch(error) {
+
+        console.error(error);
+
+        if(token === session) {
+
+            stopHandControl();
+
+            showNotice("Hand tracking failed.");
+        }
+
+        return;
+    }
+
+    if(handEnabled && token === session) {
+
+        setTimeout(() => {
+
+            cameraLoop(token);
+
+        }, 45);
+    }
+}
+
+// ======================================
+// ENABLE CAMERA
+// ======================================
+
+async function startHandControl() {
+
+    if(handEnabled || handStarting) return;
+
+    if(!navigator.mediaDevices?.getUserMedia) {
+
+        showNotice("Camera requires HTTPS.");
+
+        return;
+    }
+
+    if(typeof Hands === "undefined") {
+
+        showNotice("AI library could not load.");
+
+        return;
+    }
+
+    handStarting = true;
+
+    handButton.disabled = true;
+
+    handButton.textContent = "LOADING AI...";
+
+    try {
+
+        if(!handsAI) {
+
+            handsAI = new Hands({
+
+                locateFile: file =>
+
+                    "https://cdn.jsdelivr.net/npm/"
+                    + "@mediapipe/hands@0.4.1675469240/"
+                    + file
+
+            });
+
+            handsAI.setOptions({
+
+                maxNumHands: 2,
+
+                modelComplexity: 0,
+
+                minDetectionConfidence: 0.7,
+
+                minTrackingConfidence: 0.7
+
+            });
+
+            handsAI.onResults(onHandResults);
+        }
+
+        handStream =
+            await navigator.mediaDevices.getUserMedia({
+
+                video: {
+
+                    width: { ideal: 640 },
+
+                    height: { ideal: 480 },
+
+                    facingMode: "user"
+
+                },
+
+                audio: false
+
+            });
+
+        handVideo.srcObject = handStream;
+
+        await handVideo.play();
+
+        handEnabled = true;
+
+        controls.autoRotate = false;
+
+        handCamera.style.display = "block";
+
+        handGuide.style.display = "block";
+
+        handButton.textContent = "✋ DISABLE HAND CONTROL";
+
+        session++;
+
+        cameraLoop(session);
+
+    } catch(error) {
+
+        console.error(error);
+
+        stopHandControl();
+
+        showNotice(
+
+            "Cannot access camera. Check permissions."
+
+        );
+
+    } finally {
+
+        handStarting = false;
+
+        handButton.disabled = false;
+    }
+}
+
+// ======================================
+// DISABLE CAMERA
+// ======================================
+
+function stopHandControl() {
+
+    handEnabled = false;
+
+    session++;
+
+    if(handStream) {
+
+        handStream.getTracks().forEach(track => {
+
+            track.stop();
+
+        });
+
+        handStream = null;
+    }
+
+    handVideo.pause();
+
+    handVideo.srcObject = null;
+
+    handCamera.style.display = "none";
+
+    handGuide.style.display = "none";
+
+    handButton.textContent = "✋ ENABLE HAND CONTROL";
+
+    controls.autoRotate = true;
+
+    previousHandX = null;
+
+    previousPinchY = null;
+
+    previousTwoHandDistance = null;
+
+    resetGesture();
+}
+
+handButton.addEventListener("click", () => {
+
+    if(handEnabled) {
+
+        stopHandControl();
+
+    } else {
+
+        startHandControl();
+    }
+});
+
+// ======================================
+// EXTRA ANIMATION LOOP
+// ======================================
+
+let lastMorphTime = performance.now();
+
+function handAnimation(now) {
+
+    requestAnimationFrame(handAnimation);
+
+    const delta = Math.min(
+
+        (now - lastMorphTime) / 1000,
+
+        0.05
+
+    );
+
+    lastMorphTime = now;
+
+    if(!started) return;
+
+    updateMorph(delta);
+
+    const isTree = targetShape === "tree";
+
+    if(!isTree) {
+
+        star.visible = false;
+
+        photoGroup.visible = false;
+
+        spiral.visible = false;
+
+        circle.visible = false;
+
+    } else {
+
+        circle.visible = true;
+    }
+
+    tree.children.forEach(child => {
+
+        if(
+
+            child !== particles
+
+            && child !== spiral
+
+            && child !== star
+
+            && child !== photoGroup
+
+        ) {
+
+            child.visible = isTree;
+        }
+
+    });
+
+    if(handEnabled) {
+
+        controls.autoRotate = false;
+    }
+}
+
+requestAnimationFrame(handAnimation);
+
+// Hide tree accessories before each render
+// when galaxy or heart mode is active.
+
+const originalRender = renderer.render.bind(renderer);
+
+renderer.render = function(s, c) {
+
+    if(targetShape !== "tree") {
+
+        star.visible = false;
+
+        photoGroup.visible = false;
+
+        spiral.visible = false;
+
+        circle.visible = false;
+    }
+
+    originalRender(s, c);
+};
+
+window.addEventListener("pagehide", () => {
+
+    stopHandControl();
+
+});
+
+})();
+
+</script>
