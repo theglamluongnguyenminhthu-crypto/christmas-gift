@@ -2667,7 +2667,7 @@ window.addEventListener("resize",function(){
     <strong>GESTURE CONTROL</strong>
 
     <div>✊ Fist — Christmas tree</div>
-    <div>🖐 Open palm — iuu húiii</div>
+    <div>🖐 Open palm — iuu húi</div>
     <div>☝ Index — Rainbow spiral</div>
     <div>✌ Peace — Change color</div>
     <div>🤏 Pinch — Zoom</div>
@@ -2743,11 +2743,18 @@ const morphStart =
 // GALAXY PARTICLES
 // ======================================
 
-const tc=document.createElement('canvas'); tc.width=1200;tc.height=300;
-const tx=tc.getContext('2d');tx.font='bold 190px Georgia';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('iuu húiii',600,150);
-const pixels=tx.getImageData(0,0,1200,300).data, dots=[];
-for(let y=0;y<300;y+=2)for(let x=0;x<1200;x+=2)if(pixels[(y*1200+x)*4+3]>150)dots.push([x,y]);
-for(let i=0;i<COUNT;i++){const d=dots[i%dots.length];galaxyPositions.set([(d[0]-600)/90,4.8+(150-d[1])/90,(Math.random()-.5)*.22],i*3);}
+const tc=document.createElement('canvas'); tc.width=1600;tc.height=400;
+const tx=tc.getContext('2d');tx.font='bold 230px Georgia';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('iuu húi',800,200);
+const pixels=tx.getImageData(0,0,1600,400).data, dots=[];
+for(let y=0;y<400;y+=2)for(let x=0;x<1600;x+=2)if(pixels[(y*1600+x)*4+3]>150)dots.push([x,y]);
+const burst=new Float32Array(positions.length);
+const textScale=14/(tx.measureText('iuu húi').width);
+for(let i=0;i<COUNT;i++){
+ const d=dots[i%dots.length];galaxyPositions.set([(d[0]-800)*textScale,4.8+(200-d[1])*textScale,(Math.random()-.5)*.16],i*3);
+ const a=Math.random()*Math.PI*2,r=5+Math.sqrt(Math.random())*9;
+ burst.set([Math.cos(a)*r,4.8+(Math.random()-.5)*12,Math.sin(a)*r*.65],i*3);
+}
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 // ======================================
 // HEART PARTICLES
 // ======================================
@@ -2790,7 +2797,8 @@ function changeShape(shape) {
     morphStart.set(positions);
 
     targetShape = shape;
-
+    if(shape==='galaxy') {controls.autoRotate=false;camera.position.set(0,5.8,Math.max(32,34/camera.aspect));controls.target.set(0,4.8,0);controls.update();}
+    if(shape==='tree') resetCamera();
     shapeTransition = 0;
 
     if(shape === "heart") {
@@ -2811,24 +2819,30 @@ function updateMorph(delta) {
 
     if(shapeTransition >= 1) return;
 
-    shapeTransition=Math.min(1,shapeTransition+delta/(targetShape==='tree'?5.8:3.2));
+    shapeTransition=Math.min(1,shapeTransition+delta/(targetShape==='tree'?6.5:targetShape==='galaxy'?4.8:3.2));
     const p=shapeTransition;
     const dest=targetShape==='tree'?originalPositions:targetShape==='galaxy'?galaxyPositions:heartPositions;
     for(let i=0;i<positions.length;i+=3){
-      const h=originalPositions[i+1]/10;
-      const q=targetShape==='tree'?Math.max(0,Math.min(1,(p-h*.43)/.57)):p;
-      const e=q*q*(3-2*q), k=Math.sin(Math.PI*q);
-      const x=morphStart[i]+(dest[i]-morphStart[i])*e, z=morphStart[i+2]+(dest[i+2]-morphStart[i+2])*e;
-      const angle=targetShape==='tree'?k*6.28*(1+h):k*1.8;
-      positions[i]=x*Math.cos(angle)-z*Math.sin(angle)+k*(targetShape==='tree'?1:5)*Math.sin(i*12.31);
-      positions[i+1]=morphStart[i+1]+(dest[i+1]-morphStart[i+1])*e-k*(targetShape==='tree'?Math.max(0,h*5): -2)*Math.sin(i*.13)**2;
-      positions[i+2]=x*Math.sin(angle)+z*Math.cos(angle)+k*2*Math.cos(i*7.1);
+      if(targetShape==='galaxy'){
+        const q=ease(p/.42), e=ease((p-.48)/.52);
+        for(let j=0;j<3;j++) positions[i+j]=(morphStart[i+j]+(burst[i+j]-morphStart[i+j])*q)*(1-e)+dest[i+j]*e;
+      }else if(targetShape==='tree'){
+        const h=originalPositions[i+1]/10;
+        const q=Math.max(0,Math.min(1,(p-h*.43)/.57));
+        const gather=ease(q/.30), rise=ease((q-.22)/.78);
+        const a=Math.atan2(dest[i+2],dest[i])+ (1-rise)*Math.PI*5;
+        const r=Math.hypot(dest[i],dest[i+2])*rise+(3.6+Math.sin(i)*.8)*(1-rise);
+        positions[i]=morphStart[i]*(1-gather)+Math.cos(a)*r*gather;
+        positions[i+1]=morphStart[i+1]*(1-gather)+(.5+(dest[i+1]-.5)*rise)*gather;
+        positions[i+2]=morphStart[i+2]*(1-gather)+Math.sin(a)*r*gather;
+      }else{const e=ease(p);for(let j=0;j<3;j++)positions[i+j]=morphStart[i+j]+(dest[i+j]-morphStart[i+j])*e;}
     }
     geometry.attributes.position.needsUpdate = true;
 
     if(shapeTransition >= 1) {
 
         currentShape = targetShape;
+        if(targetShape==='tree') startSpiral();
     }
 }
 
@@ -3084,7 +3098,7 @@ function processSingleHand(hand) {
 
     } else if(count === 4) {
 
-        setGestureLabel("IUU HÚIII");
+        setGestureLabel("IUU HÚI");
 
         triggerGesture("palm", () => {
 
@@ -3610,19 +3624,19 @@ window.addEventListener("pagehide", () => {
 
 </script>
 <style>
-#sylPanel{position:fixed;right:12px;top:90px;bottom:125px;width:min(360px,94vw);overflow:auto;background:#0b120ef5;border:1px solid #73664a;border-radius:12px;padding:15px;z-index:80;display:none}#sylPanel input,#sylPanel select{width:100%;margin:7px 0;accent-color:#c8a96b}#sylGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sylCard{border:1px solid #51452d;padding:8px;text-align:center;font-size:12px}.sylCard img{width:100%;height:105px;object-fit:contain}.sylCard button{width:100%;margin-top:5px}#sylPanel a{color:#e8d9b4}
+#sylPanel{position:fixed;right:12px;top:90px;bottom:125px;width:min(480px,94vw);overflow:auto;background:#0b120ef5;border:1px solid #73664a;border-radius:12px;padding:15px;z-index:80;display:none}#sylPanel input,#sylPanel select{width:100%;margin:7px 0;accent-color:#c8a96b}#sylGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sylCard{border:1px solid #51452d;padding:8px;text-align:center;font-size:12px}.sylCard img{width:100%;height:145px;object-fit:contain}.sylCard button{width:100%;margin-top:5px}#sylPanel a{color:#e8d9b4}
 </style>
-<div id="sylPanel"><button onclick="sylPanel.style.display='none'">CLOSE ×</button><h2>Hân's little friends</h2><p>Choose one little friend at a time ♡</p><input id="sylSearch" placeholder="Search name or collection"><div id="sylGrid"></div><p><a href="https://www.sylvanianfamilies.com/" target="_blank" rel="noopener">Browse official Sylvanian collections ↗</a></p><label>Character name<input id="sylName" placeholder="Name of your little friend"></label><label>Upload one character (AI removes background)<input id="sylUpload" type="file" accept="image/*"></label><p id="sylStatus"></p><h3>On your tree</h3><select id="sylSelect"></select><div id="sylEdit"></div><button id="sylDelete">REMOVE SELECTED</button></div>
+<div id="sylPanel"><button onclick="sylPanel.style.display='none'">CLOSE ×</button><h2>Hân's little friends</h2><p>Choose one little friend at a time ♡ · Search by name or collection</p><input id="sylSearch" placeholder="Search name or collection"><div id="sylGrid"></div><p><a href="https://www.sylvanianfamilies.com/" target="_blank" rel="noopener">Browse official Sylvanian collections ↗</a></p><label>Character name<input id="sylName" placeholder="Name of your little friend"></label><label>Upload one character (AI removes background)<input id="sylUpload" type="file" accept="image/*"></label><p id="sylStatus"></p><h3>On your tree</h3><select id="sylSelect"></select><div id="sylEdit"></div><button id="sylDelete">REMOVE SELECTED</button></div>
 <script>
 (()=>{
 const panel=document.getElementById('sylPanel'), grid=document.getElementById('sylGrid'), select=document.getElementById('sylSelect'), status=document.getElementById('sylStatus');
 const group=window.sylGroup=new THREE.Group();tree.add(group);
 const library=[], placed=[];let storage;
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}
-document.getElementById('controls').append(button('CUSTOM SYLVANIAN',()=>{panel.style.display='block';controls.autoRotate=false;}),button('IUU HÚIII',()=>window.giftShape('galaxy')),button('REBUILD TREE',()=>window.giftShape('tree')));
+document.getElementById('controls').append(button('CUSTOM CHRISTMAS TREE',()=>{panel.style.display='block';controls.autoRotate=false;}),button('IUU HÚI',()=>window.giftShape('galaxy')),button('REBUILD TREE',()=>window.giftShape('tree')));
 const request=indexedDB.open('HansSylvanianV7',1);request.onupgradeneeded=()=>request.result.createObjectStore('data');request.onsuccess=()=>{storage=request.result;const r=storage.transaction('data').objectStore('data').get('state');r.onsuccess=async()=>{if(r.result){library.push(...r.result.library);for(const item of r.result.placed)await add(item,false);}render();};};
 function save(){if(storage)storage.transaction('data','readwrite').objectStore('data').put({library:library.filter(x=>x.local),placed:placed.map(({sprite,...r})=>r)},'state');}
-function render(){grid.replaceChildren();const q=document.getElementById('sylSearch').value.toLowerCase();for(const item of library.filter(x=>(x.name+' '+(x.collection||'')).toLowerCase().includes(q))){const card=document.createElement('div');card.className='sylCard';const img=new Image();img.src=item.url;img.loading='lazy';const name=document.createElement('div');name.textContent=item.name;card.append(img,name,button('+ ADD TO TREE',()=>add({...item,id:crypto.randomUUID(),h:3+Math.random()*4,a:Math.random()*360,r:.4,size:1,tilt:0})));grid.append(card);}if(!library.length)grid.textContent='Upload a little friend to start your collection.';}
+function render(){grid.replaceChildren();const q=document.getElementById('sylSearch').value.toLowerCase();for(const item of library.filter(x=>(x.name+' '+(x.collection||'')).toLowerCase().includes(q))){const card=document.createElement('div');card.className='sylCard';const img=new Image();img.src=item.url;img.loading='lazy';const name=document.createElement('div');name.textContent=item.name;const collection=document.createElement('small');collection.textContent=item.collection||'My collection';card.append(img,name,collection,button('+ ADD TO TREE',()=>add({...item,id:crypto.randomUUID(),h:3+Math.random()*4,a:Math.random()*360,r:.4,size:1,tilt:0})));grid.append(card);}if(!library.length)grid.textContent='The starter photo catalog has not been installed yet. You can still import individual friends below.';}
 function position(o){const a=o.a*Math.PI/180,r=WIDTH*Math.pow(Math.max(0,1-o.h/HEIGHT),.85)+o.r;o.sprite.position.set(Math.cos(a)*r,o.h+.5,Math.sin(a)*r);const aspect=o.sprite.material.map.image.width/o.sprite.material.map.image.height;o.sprite.scale.set(o.size*Math.min(1,aspect),o.size*Math.min(1,1/aspect),1);o.sprite.material.rotation=o.tilt*Math.PI/180;}
 async function add(o,persist=true){try{const texture=await new THREE.TextureLoader().loadAsync(o.url);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,alphaTest:.05}));o={...o,sprite};group.add(sprite);placed.push(o);position(o);refresh(o.id);if(persist)save();}catch(e){status.textContent='Could not load character image.';}}
 function refresh(id){select.replaceChildren();for(const o of placed){const option=new Option(o.name,o.id);select.add(option);}if(id)select.value=id;edit();}
