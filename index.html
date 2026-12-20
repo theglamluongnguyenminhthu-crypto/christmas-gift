@@ -219,6 +219,10 @@ button:hover, .upload:hover {
     right: 20px;
     top: 70px;
     width: min(300px,90vw);
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 22px;
     background: rgba(8,14,10,.96);
     border: 1px solid #73664a;
@@ -229,14 +233,14 @@ button:hover, .upload:hover {
 
 #settings label {
     display: block;
-    margin-top: 18px;
+    margin-top: 10px;
     font-size: 12px;
 }
 
 #settings input {
     width: 100%;
     accent-color: #c8a96b;
-    margin: 12px 0;
+    margin: 8px 0;
 }
 
 #settings h3 {
@@ -384,6 +388,13 @@ button:hover, .upload:hover {
 <div id="settings">
 
     <h3>Cinematic Settings</h3>
+
+    <label for="layerDepth">Độ nổi của tán · <output id="layerValue">100%</output></label>
+    <input type="range" id="layerDepth" min="0" max="120" step="5" value="100"
+           oninput="setTreeLight('uLayers','layerValue',this.value)">
+    <label for="castShade">Độ đậm bóng đổ · <output id="shadeValue">80%</output></label>
+    <input type="range" id="castShade" min="0" max="100" step="5" value="80"
+           oninput="setTreeLight('uShade','shadeValue',this.value)">
 
     <label>
         Spiral duration:
@@ -629,332 +640,371 @@ let lastSpiral = 4.5;
 // TREE SHAPE
 // ==========================================
 
-function treeRadius(h,angle) {
-
-    const t = Math.max(
-
-        0,
-
-        Math.min(h / HEIGHT,1)
-
-    );
-
-    const layer = (t * 12) % 1;
-
-    const envelope =
-
-        WIDTH * Math.pow(1 - t,0.85);
-
-    const branches =
-
-        0.67 + 0.33 * Math.pow(1-layer,1.8);
-
-    const irregular =
-
-        1
-
-        + 0.09 * Math.sin(angle*9+h*2)
-
-        + 0.05 * Math.cos(angle*17-h*3);
-
-    return envelope * branches * irregular;
-}
-
-// ==========================================
-// PARTICLE TREE
-// ==========================================
-
+// Overlapping whorls, each with a central shoot and pairs of hanging sprays.
+// The tree and its soft shadows are generated once in the same coordinate space.
+const tierHeights = [1.14,2.28,3.34,4.31,5.23,6.10,6.91,7.65,8.34];
+const tierBranches = [19,18,17,15,14,13,12,10,9];
+const crownY = HEIGHT + 0.5;
 const positions = new Float32Array(COUNT*3);
-
 const origins = new Float32Array(COUNT*3);
-
 const seeds = new Float32Array(COUNT);
-
 const sizes = new Float32Array(COUNT);
+const branchLight = new Uint8Array(COUNT*4);
+const keyDirection = [-0.68,0.72,0.46];
+const lampLength = Math.hypot(...keyDirection);
+const [lightX,lightY,lightZ] = keyDirection.map(v=>v/lampLength);
 
-for(let i=0;i<COUNT;i++) {
+function firRandom(seed) {
+    return () => {
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/4294967296;
+    };
+}
+function plantFir(){
+    const random=firRandom(238916);
+    const jitter=()=>random()+random()-1;
+    const saturate=x=>Math.max(0,Math.min(1,x));
+    const bands=tierHeights.map((y,j)=>{
+        const last=j===tierHeights.length-1;
+        const radius=WIDTH*Math.pow((crownY-y)/HEIGHT,0.85);
+        const pitch=last?0.7:tierHeights[j+1]-y;
+        const rise=last?crownY-y:Math.min((crownY-y)*0.92,pitch*2.18);
+        const weight=radius*(rise+0.5);
+        return {y,radius,pitch,rise,weight,last};
+    });
+    const total=bands.reduce((sum,b)=>sum+b.weight,0);
+    let index=0,weight=0;
+    for(let j=0;j<bands.length;j++){
+        const {y,radius,pitch,rise,last}=bands[j];
+        const count=tierBranches[j],sweep=Math.PI/count;
+        weight+=bands[j].weight;
+        const limit=last?COUNT:Math.round(COUNT*weight/total);
+        const first=index,phase=2.39996*j + 0.09;
+        for(let b=0;b<count;b++){
+            const end=first+Math.round((limit-first)*(b+1)/count);
+            const base=phase+sweep*(2*b+jitter()*.22);
+            const length=radius*(1.015+jitter()*.081);
+            const sag=(jitter()*.11+.055*Math.sin(base*3+j))*pitch;
+            const bend=jitter()*.5;
+            const hue=.25+.52*j/(bands.length-1)+jitter()*.24;
+            const pairs=9+Math.round(radius*2);
+            const shoots=[];
+            for(let row=0;row<pairs;row++){
+                for(let side=-1;side<=1;side+=2){
+                    const t=(row+.5+.32*jitter())/pairs;
+                    const u=Math.sqrt(t)*.89;
+                    shoots.push({
+                        start:u,side,reach:Math.min(.92-u,.16+.076*jitter()),
+                        span:.7+.5*random(),dip:.062+.139*random(),tone:jitter()*.16
+                    });
+                }
+            }
+            for(;index<end;index++){
+                const i=index,k=i*3;
+                const roll=random();
+                let u,wing,tip,dy,leafLight,thickness;
+                if(roll<.43){
+                    // A filled, shaded core keeps the rear boughs behind the front layer.
+                    u=Math.sqrt(random())*.94;
+                    wing=jitter()*1.34;
+                    tip=0;
+                    dy=-.15-.22*random()+.08*jitter();
+                    leafLight=-.23;
+                    thickness=1.1;
+                }else if(roll<.58){
+                    // The long central stem reaches beyond its side shoots.
+                    u=Math.pow(random(),.38);
+                    wing=jitter()*(1.15-.99*u);
+                    tip=u;
+                    dy=jitter()*.09-.059*u*u;
+                    leafLight=.10;
+                    thickness=.65;
+                }else{
+                    const twig=shoots[Math.floor(random()*shoots.length)];
+                    const v=random();
+                    u=twig.start+twig.reach*v;
+                    wing=twig.side*twig.span*v;
+                    tip=v;
+                    dy=.04-twig.dip*v*v+.06*jitter();
+                    leafLight=twig.tone+.04;
+                    thickness=.46;
+                }
+                const angle=base+sweep*(wing+bend*u+.18*jitter()*(1.45-tip*.9));
+                const r=length*Math.max(.003,u+thickness*.046*jitter());
+                const center=y+rise*Math.pow(1-u,last ? 1.16 : 1.62);
+                const yNoise=(sag*u + pitch*(dy+.065*Math.sin(u*3.14)))*(last?u:1);
+                // Break up the interior so the lowest tiers do not show through.
+                const infill=roll<.12;
+                const py=Math.min(crownY,Math.max(.64,center+yNoise+(infill ? (.56+.29*jitter())*pitch*u : 0)));
+                if(infill)leafLight-=.22;
+                const ca=Math.cos(angle),sa=Math.sin(angle);
+                const extent=infill ? r*.77 : r;
+                positions[k]=ca*extent;positions[k+1]=py;positions[k+2]=sa*extent;
+                origins[k]=(random()-.5)*28;
+                origins[k+1]=random()*20;
+                origins[k+2]=(random()-.5)*28;
+                seeds[i]=random();
+                sizes[i]=.52+random()*.81;
+                // x = exposed upper surface, y = light reaching the particle,
+                // z = facing the key light, w = branch tint.
+                const outer=saturate((u-.32)*1.65);
+                const open=saturate((last ? .31 : .09)+outer*.64+.15*tip+leafLight+dy*.41);
+                const normal=angle+wing*.63;
+                const facing=Math.cos(normal)*lightX+Math.sin(normal)*lightZ;
+                const lambert=saturate(.38+.76*facing+.19*(.5-Math.abs(wing)));
+                branchLight[i*4]=Math.round(255*open);
+                branchLight[i*4+2]=Math.round(255*lambert);
+                branchLight[i*4+3]=Math.round(255*saturate(hue+jitter()*.18));
+            }
+        }
+    }
+}
+plantFir();
 
-    const h = Math.pow(Math.random(),1.3)*HEIGHT;
+// Orthographic depth from one fixed light. The same point cloud casts
+// shadows onto lower tiers and the floor. No extra WebGL pass per frame.
+function bakeFirShadows(){
+    const N=352, pix=N/16.2;
+    const inv=1/Math.hypot(lightX,lightZ);
+    const ux=lightZ*inv,uz=-lightX*inv;
+    const vx=uz*lightY,vy=Math.hypot(lightX,lightZ),vz=-ux*lightY;
+    const map=new Float32Array(N*N).fill(-100);
+    const project=(x,y,z)=>
+        Math.floor((x*ux+z*uz)*pix+N*.5)+
+        Math.floor((x*vx+(y-4.5)*vy+z*vz)*pix+N*.5)*N;
+    const depth=(x,y,z)=>x*lightX+y*lightY+z*lightZ;
+    for(let k=0;k<positions.length;k+=3){
+        const x=positions[k],y=positions[k+1],z=positions[k+2];
+        const slot=project(x,y,z),d=depth(x,y,z);
+        if(d>map[slot])map[slot]=d;
+    }
+    const taps=[0,1,-1,N,-N,N+1,N-1,1-N,-N-1,2,-2,N*2,-N*2];
+    for(let i=0;i<COUNT;i++){
+        const k=i*3,x=positions[k],y=positions[k+1],z=positions[k+2];
+        const slot=project(x,y,z),d=depth(x,y,z)+.085;
+        let light=0;
+        for(let j=0;j<taps.length;j++){
+            const cover=map[slot+taps[j]]-d;
+            light+=cover<=0?1:(cover<.42?1-cover/.42:0);
+        }
+        branchLight[i*4+1]=Math.round(255*light/taps.length);
+    }
+    // Shadow projected onto the horizontal ground. Feather its edge to
+    // suggest a large light source and preserve the tiny gaps between tips.
+    const W=192,span=16,raw=new Float32Array(W*W);
+    for(let iy=0;iy<W;iy++){
+        for(let ix=0;ix<W;ix++){
+            const x=span*((ix+.5)/W-.5),z=span*(.5-(iy+.5)/W);
+            if(x*x+z*z>6.8*6.8)continue;
+            const p=project(x,0,z),d=depth(x,0,z);
+            let hits=0;
+            for(let j=0;j<taps.length;j++)if(map[p+taps[j]]>d)hits++;
+            raw[iy*W+ix]=hits/taps.length;
+        }
+    }
+    const buffer=new Float32Array(raw.length);
+    for(let pass=0;pass<3;pass++){
+        for(let y=0;y<W;y++)for(let x=2;x<W-2;x++){
+            const p=y*W+x;
+            buffer[p]=(raw[p-2]+4*raw[p-1]+6*raw[p]+4*raw[p+1]+raw[p+2])/16;
+        }
+        for(let y=2;y<W-2;y++)for(let x=0;x<W;x++){
+            const p=y*W+x;
+            raw[p]=(buffer[p-2*W]+4*buffer[p-W]+6*buffer[p]+4*buffer[p+W]+buffer[p+2*W])/16;
+        }
+    }
+    const texels=new Uint8Array(W*W*4);
+    for(let i=0;i<raw.length;i++){
+        texels[i*4]=Math.round(raw[i]*255);
+        texels[i*4+3]=255;
+    }
+    return {texels,W,span};
+}
+const firShadow=bakeFirShadows();
+const geometry=new THREE.BufferGeometry();
+geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
+geometry.setAttribute("aOrigin",new THREE.BufferAttribute(origins,3));
+geometry.setAttribute("aSeed",new THREE.BufferAttribute(seeds,1));
+geometry.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
+geometry.setAttribute("aBranch",new THREE.BufferAttribute(branchLight,4,true));
 
-    const a = Math.random()*Math.PI*2;
+const uniforms={
+    uTime:{value:0},uMode:{value:0},
+    uPixelRatio:{value:renderer.getPixelRatio()},
+    uTree:{value:1},uLayers:{value:1.0},uShade:{value:.80}
+};
+const material=new THREE.ShaderMaterial({
+    uniforms,
+    depthTest:true,depthWrite:true,
+    vertexShader:`
+        uniform float uTime, uPixelRatio, uTree, uLayers, uShade;
+        attribute vec3 aOrigin;
+        attribute float aSeed, aSize;
+        attribute vec4 aBranch;
+        varying vec4 vFir;
+        varying vec3 vGrain;
+        varying float vMix;
+        void main() {
+            float reveal=smoothstep(0.,3.,uTime-position.y*.15);
+            float canopy=uTree*smoothstep(.35,1.,reveal);
+            vec3 p=mix(aOrigin,position,reveal);
+            p.x+=sin(uTime*.9+aSeed*90.)*.012;
+            p.z+=cos(uTime*.9+aSeed*90.)*.012;
+            vec4 mv=modelViewMatrix*vec4(p,1.);
+            gl_Position=projectionMatrix*mv;
 
-    const r = treeRadius(h,a)
-        * Math.pow(Math.random(),0.28);
+            float outer=aBranch.x;
+            float sun=aBranch.y;
+            float facing=aBranch.z;
+            float tint=aBranch.w;
+            // Compare the actual point with the trunk at the same height.
+            // Both are in view space. Dolly zoom never changes this depth cue.
+            float nearSide=dot(vec2(modelViewMatrix[0].z,modelViewMatrix[2].z),p.xz);
+            float radial=max(.12,length(p.xz));
+            float facingEye=clamp(nearSide/radial,-1.,1.);
+            float foreground=smoothstep(-.45,1.,facingEye);
+            float layer=clamp(.13+.91*outer,.0,1.05);
+            float occlusion=(1.-sun)*uShade;
+            float form=mix(1.,layer,uLayers);
+            float key=(.86+.46*facing)*(.98-.53*occlusion);
+            float bounce=.16+.17*(1.-facing);
+            float depth=mix(1.,.64+.43*foreground,uLayers);
+            float edge=(1.-smoothstep(.0,.62,abs(facingEye)))*outer;
+            float shine=outer*(.16+.84*sun)*(.52+.48*facing);
+            float light=max(.07,form*(key+bounce))*depth;
+            light+=edge*(.11+.19*sun);
+            vFir=vec4(light,shine,outer,tint);
+            vGrain=vec3(position.y,aSeed,atan(position.z,position.x+0.00001));
+            vMix=canopy;
 
-    positions[i*3] = Math.cos(a)*r;
+            float coverage=mix(.94+.16*aSeed,1.00+.16*foreground,canopy);
+            float radius=aSize*coverage*19./max(1.,-mv.z);
+            gl_PointSize=clamp(radius,.68,3.8)*uPixelRatio;
+        }
+    `,
+    fragmentShader:`
+        uniform float uTime,uMode;
+        varying vec4 vFir;
+        varying vec3 vGrain;
+        varying float vMix;
+        vec3 hsv(vec3 c){
+            vec4 k=vec4(1.,.6666667,.3333333,3.);
+            vec3 p=abs(fract(c.xxx+k.xyz)*6.-k.www);
+            return c.z*mix(k.xxx,clamp(p-k.xxx,0.,1.),c.y);
+        }
+        vec3 palette(float mode,float s,float hue){
+            if(mode<.5){
+                vec3 pine=mix(vec3(.012,.232,.193),vec3(.18,.45,.19),hue);
+                return mix(pine*.59,vec3(.391,.764,.46)+vec3(.58,.116,-.29)*(hue-.5),s);
+            }
+            if(mode<1.5)return mix(vec3(.30,.151,.046),vec3(.99,.81,.42),s);
+            if(mode<2.5)return mix(vec3(.06,.21,.32),vec3(.71,.94,1.),s);
+            if(mode<3.5)return mix(vec3(.30,.026,.059),vec3(1.,.314,.215),s);
+            if(mode<4.5)return mix(vec3(.14,.047,.265),vec3(.79,.52,1.),s);
+            return hsv(vec3(fract(vGrain.x*.12+vGrain.z*.08+uTime*.035),.75,.18+vGrain.y*.72));
+        }
+        void main() {
+            float seed=vGrain.y;
+            float s=pow(seed,1.72);
+            float hue=clamp(.46*vFir.z+.73*vFir.w-.13,.0,1.);
+            vec3 color;
+            if(uMode>5.5){
+                float cyc=mod(uTime/7.,6.);
+                float a=floor(cyc);
+                color=mix(palette(a,s,hue),palette(mod(a+1.,6.),s,hue),smoothstep(0.,1.,fract(cyc)));
+            }else{
+                color=palette(uMode,s,hue);
+            }
+            float flash=pow(max(.0,sin(uTime*2.+seed*900.)),24.);
+            vec3 lit=color*vFir.x;
+            lit+=vec3(.016,.035,.043)*max(0.,1.-vFir.x);
+            lit+=vec3(.21,.15,.072)*vFir.y*(.13+.87*s);
+            lit+=vec3(1.,.88,.62)*flash*seed*(.03+.24*vFir.y);
+            // Keep bright pixel cores chromatic even at the tips.
+            lit=lit/(1.+max(0.,max(max(lit.r,lit.g),lit.b)-.90)*.9);
+            vec3 freeLight=color+flash*seed*.28;
+            gl_FragColor=vec4(mix(freeLight,lit,vMix),1.);
+        }
+    `
+});
+const particles=new THREE.Points(geometry,material);
+particles.frustumCulled=false;
+tree.add(particles);
 
-    positions[i*3+1] = h+0.5;
+// Dark interior blocks the far-side presents and ribbon through gaps in the tips.
+// Its small radius leaves the outer particle silhouette untouched.
+const firCore=new THREE.Mesh(
+    new THREE.ConeGeometry(1.91,8.38,36),
+    new THREE.MeshBasicMaterial({color:0x040a09})
+);
+firCore.position.y=5.03;
+firCore.visible=false;
+particles.add(firCore);
+const shadowTex=new THREE.DataTexture(firShadow.texels,firShadow.W,firShadow.W,THREE.RGBAFormat);
+shadowTex.minFilter=shadowTex.magFilter=THREE.LinearFilter;
+shadowTex.generateMipmaps=false;
+shadowTex.needsUpdate=true;
+const floorMaterial=new THREE.ShaderMaterial({
+    uniforms:{
+        uShadow:{value:shadowTex},uShade:uniforms.uShade,
+        uTime:uniforms.uTime,uTree:uniforms.uTree
+    },
+    transparent:true,depthWrite:false,
+    vertexShader:`
+        varying vec2 vUv;
+        void main(){
+            vUv=uv;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }
+    `,
+    fragmentShader:`
+        uniform sampler2D uShadow;
+        uniform float uShade,uTime,uTree;
+        varying vec2 vUv;
+        void main(){
+            vec2 p=(vUv-.5)*16.;
+            float r=length(p);
+            vec2 shadows=texture2D(uShadow,vUv).rg;
+            float pool=1.-smoothstep(3.8,6.55,r);
+            float glow=exp(-3.6*abs(r-4.72));
+            float occlude=1.-smoothstep(.9,3.75,r);
+            vec3 floorColor=vec3(.12,.165,.139)*(.96-.043*p.x+.023*p.y);
+            floorColor*=(1.-uShade*.86*shadows.r)*(1.-uShade*.99*shadows.g);
+            floorColor*=1.-.67*occlude;
+            floorColor+=vec3(.076,.051,.018)*glow;
+            float opacity=pool*smoothstep(.3,2.8,uTime)*smoothstep(.8,1.,uTree);
+            gl_FragColor=vec4(floorColor,opacity);
+        }
+    `
+});
+const shadowFloor=new THREE.Mesh(
+    new THREE.PlaneGeometry(firShadow.span,firShadow.span),floorMaterial
+);
+shadowFloor.rotation.x=-Math.PI/2;
+shadowFloor.position.y=-.012;
+shadowFloor.renderOrder=-4;
+scene.add(shadowFloor);
 
-    positions[i*3+2] = Math.sin(a)*r;
-
-    origins[i*3] = (Math.random()-.5)*28;
-
-    origins[i*3+1] = Math.random()*20;
-
-    origins[i*3+2] = (Math.random()-.5)*28;
-
-    seeds[i] = Math.random();
-
-    sizes[i] = 0.45+Math.random()*0.9;
+// Stamp a soft contact shadow per parcel into the spare green channel.
+function groundGift(x,z,size){
+    const {W,span,texels}=firShadow;
+    const sx=x-.44*size*lightX/lightY,sz=z-.44*size*lightZ/lightY;
+    for(let j=0;j<W;j++)for(let i=0;i<W;i++){
+        const xx=span*((i+.5)/W-.5),zz=span*(.5-(j+.5)/W);
+        const dx=(xx-sx)/size,dz=(zz-sz)/size;
+        const along=(dx*lightX+dz*lightZ)/Math.hypot(lightX,lightZ);
+        const cross=(dx*lightZ-dz*lightX)/Math.hypot(lightX,lightZ);
+        const v=Math.exp(-1.73*along*along-3.21*cross*cross);
+        const at=4*(i+W*j)+1;
+        texels[at]=Math.max(texels[at],Math.round(255*v));
+    }
 }
 
-const geometry = new THREE.BufferGeometry();
-
-geometry.setAttribute(
-
-    "position",
-
-    new THREE.BufferAttribute(positions,3)
-
-);
-
-geometry.setAttribute(
-
-    "aOrigin",
-
-    new THREE.BufferAttribute(origins,3)
-
-);
-
-geometry.setAttribute(
-
-    "aSeed",
-
-    new THREE.BufferAttribute(seeds,1)
-
-);
-
-geometry.setAttribute(
-
-    "aSize",
-
-    new THREE.BufferAttribute(sizes,1)
-
-);
-
-const uniforms = {
-
-    uTime: {value:0},
-
-    uMode: {value:0},
-
-    uPixelRatio: {
-        value:renderer.getPixelRatio()
-    }
-
-};
-
-const material = new THREE.ShaderMaterial({
-
-    uniforms,
-
-    vertexShader: `
-
-        uniform float uTime;
-        uniform float uPixelRatio;
-
-        attribute vec3 aOrigin;
-        attribute float aSeed;
-        attribute float aSize;
-
-        varying float vHeight;
-        varying float vSeed;
-        varying float vAngle;
-
-        void main() {
-
-            float reveal = clamp(
-                (uTime-position.y*0.15)/3.0,
-                0.0,
-                1.0
-            );
-
-            reveal =
-                reveal*reveal*(3.0-2.0*reveal);
-
-            vec3 p = mix(
-                aOrigin,
-                position,
-                reveal
-            );
-
-            p.x += sin(
-                uTime*0.9+aSeed*90.0
-            )*0.012;
-
-            p.z += cos(
-                uTime*0.9+aSeed*90.0
-            )*0.012;
-
-            vHeight = position.y;
-            vSeed = aSeed;
-            vAngle = atan(position.z,position.x);
-
-            vec4 mv =
-                modelViewMatrix*vec4(p,1.0);
-
-            gl_Position =
-                projectionMatrix*mv;
-
-            gl_PointSize = clamp(
-                aSize*19.0/max(1.0,-mv.z),
-                0.65,
-                3.5
-            )*uPixelRatio;
-        }
-
-    `,
-
-    fragmentShader: `
-
-        uniform float uTime;
-        uniform float uMode;
-
-        varying float vHeight;
-        varying float vSeed;
-        varying float vAngle;
-
-        vec3 hsv(vec3 c) {
-
-            vec4 K = vec4(
-                1.0,0.6666667,0.3333333,3.0
-            );
-
-            vec3 p = abs(
-                fract(c.xxx+K.xyz)*6.0-K.www
-            );
-
-            return c.z*mix(
-                K.xxx,
-                clamp(p-K.xxx,0.0,1.0),
-                c.y
-            );
-        }
-
-        vec3 palette(float mode) {
-
-            float s = pow(vSeed,1.8);
-
-            if(mode<0.5) {
-
-                return mix(
-                    vec3(0.025,0.08,0.025),
-                    vec3(0.55,0.68,0.23),
-                    s
-                );
-            }
-
-            if(mode<1.5) {
-
-                return mix(
-                    vec3(0.12,0.06,0.015),
-                    vec3(0.98,0.78,0.38),
-                    s
-                );
-            }
-
-            if(mode<2.5) {
-
-                return mix(
-                    vec3(0.02,0.07,0.16),
-                    vec3(0.62,0.90,1.0),
-                    s
-                );
-            }
-
-            if(mode<3.5) {
-
-                return mix(
-                    vec3(0.13,0.01,0.02),
-                    vec3(0.98,0.24,0.19),
-                    s
-                );
-            }
-
-            if(mode<4.5) {
-
-                return mix(
-                    vec3(0.06,0.02,0.14),
-                    vec3(0.78,0.44,0.98),
-                    s
-                );
-            }
-
-            return hsv(vec3(
-
-                fract(
-                    vHeight*0.12
-                    +vAngle*0.08
-                    +uTime*0.035
-                ),
-
-                0.75,
-
-                0.18+vSeed*0.72
-
-            ));
-        }
-
-        void main() {
-
-            vec3 color;
-
-            if(uMode>5.5) {
-
-                float cycle = mod(uTime/7.0,6.0);
-
-                float a = floor(cycle);
-
-                float b = mod(a+1.0,6.0);
-
-                color = mix(
-
-                    palette(a),
-
-                    palette(b),
-
-                    smoothstep(
-                        0.0,1.0,fract(cycle)
-                    )
-
-                );
-
-            } else {
-
-                color = palette(uMode);
-            }
-
-            float sparkle = pow(
-
-                max(
-                    0.0,
-                    sin(uTime*2.0+vSeed*900.0)
-                ),
-
-                24.0
-
-            );
-
-            color += sparkle*vSeed*0.28;
-
-            gl_FragColor = vec4(color,1.0);
-        }
-
-    `
-
-});
-
-const particles = new THREE.Points(
-
-    geometry,
-
-    material
-
-);
-
-particles.frustumCulled = false;
-
-tree.add(particles);
+// Warm key and cool fill on the parcels, aligned with the point shadow map.
+const keyLight=new THREE.DirectionalLight(0xffefcb,.88);
+keyLight.position.set(lightX,lightY,lightZ);
+scene.add(keyLight);
+scene.add(new THREE.HemisphereLight(0xfff4de,0x849f96,.59));
 
 // ==========================================
 // CINEMATIC RAINBOW SPIRAL
@@ -1454,7 +1504,7 @@ for(let i=0;i<9;i++) {
 
         new THREE.BoxGeometry(s,s,s),
 
-        new THREE.MeshBasicMaterial({
+        new THREE.MeshLambertMaterial({
 
             color:giftColor
 
@@ -1474,7 +1524,7 @@ for(let i=0;i<9;i++) {
 
         ),
 
-        new THREE.MeshBasicMaterial({
+        new THREE.MeshLambertMaterial({
 
             color:0xc8a96b
 
@@ -1503,6 +1553,7 @@ for(let i=0;i<9;i++) {
     );
 
     gift.rotation.y = a;
+    groundGift(gift.position.x,gift.position.z,s);
 
     tree.add(gift);
 }
@@ -2279,6 +2330,11 @@ function openGift() {
 // CINEMATIC SETTINGS
 // ==========================================
 
+function setTreeLight(uniformName,outputId,value) {
+    uniforms[uniformName].value=Number(value)/100;
+    document.getElementById(outputId).textContent=value+'%';
+}
+
 function setDuration(value) {
 
     SPIRAL_DURATION = Number(value);
@@ -2330,7 +2386,9 @@ function toggleSettings() {
         : "block";
 }
 
+let colorIndex = 0;
 function changeColor(mode) {
+    colorIndex = mode;
 
     uniforms.uMode.value = mode;
 
@@ -2726,11 +2784,12 @@ let previousHandX = null;
 let previousPinchY = null;
 let previousTwoHandDistance = null;
 
-let colorIndex = 0;
+
 let currentShape = "tree";
 let targetShape = "tree";
 
 let shapeTransition = 1;
+let shapeLightStart = 1;
 
 const originalPositions =
     new Float32Array(positions);
@@ -2801,6 +2860,7 @@ function changeShape(shape) {
 
     morphStart.set(positions);
 
+    shapeLightStart = uniforms.uTree.value;
     targetShape = shape;
     holdRotation('shape', true);
     if(shape==='galaxy') {camera.position.set(0,5.8,Math.max(32,34/camera.aspect));controls.target.set(0,4.8,0);controls.update();}
@@ -2827,6 +2887,9 @@ function updateMorph(delta) {
 
     shapeTransition=Math.min(1,shapeTransition+delta/(targetShape==='tree'?6.5:targetShape==='galaxy'?4.8:3.2));
     const p=shapeTransition;
+    // Fade the foliage lighting away on the message and heart.
+    const lightPhase=targetShape==='tree'?ease((p-.19)/.73):ease(p/.22);
+    uniforms.uTree.value=shapeLightStart+((targetShape==='tree'?1:0)-shapeLightStart)*lightPhase;
     const dest=targetShape==='tree'?originalPositions:targetShape==='galaxy'?galaxyPositions:heartPositions;
     for(let i=0;i<positions.length;i+=3){
       if(targetShape==='galaxy'){
@@ -3602,6 +3665,8 @@ const originalRender = renderer.render.bind(renderer);
 
 renderer.render = function(s, c) {
 
+    firCore.visible = uniforms.uTime.value > 4.45 && targetShape === 'tree' && shapeTransition >= 1;
+
     if(targetShape !== "tree" || shapeTransition < 1) {
 
         star.visible = false;
@@ -4134,3 +4199,6 @@ recover().then(state=>{
 </script>
 </body>
 </html>
+
+
+
