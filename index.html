@@ -585,8 +585,15 @@ controls.minDistance = 1.3;
 
 controls.maxDistance = 65;
 
-controls.autoRotate = true;
-
+// Share one rotation state between the gift, hand tracking, photos and Syl editor.
+// Releasing one hold cannot restart the camera while another is still active.
+const rotationHolds = new Set(['intro']);
+function holdRotation(owner, active) {
+    if (active) rotationHolds.add(owner);
+    else rotationHolds.delete(owner);
+    controls.autoRotate = rotationHolds.size === 0;
+}
+controls.autoRotate = false;
 controls.autoRotateSpeed = 0.35;
 
 function resetCamera() {
@@ -602,8 +609,6 @@ function resetCamera() {
     camera.position.set(0,5.8,distance);
 
     controls.target.set(0,4.8,0);
-
-    controls.autoRotate = true;
 
     controls.update();
 }
@@ -2062,7 +2067,7 @@ function openManager() {
     document.getElementById("manager")
         .style.display = "block";
 
-    controls.autoRotate = false;
+    holdRotation('photoManager', true);
 }
 
 function closeManager() {
@@ -2070,7 +2075,7 @@ function closeManager() {
     document.getElementById("manager")
         .style.display = "none";
 
-    controls.autoRotate = true;
+    holdRotation('photoManager', false);
 }
 
 // ==========================================
@@ -2173,7 +2178,7 @@ renderer.domElement.addEventListener(
         document.getElementById("viewer")
             .style.display = "flex";
 
-        controls.autoRotate = false;
+        holdRotation('photoViewer', true);
     }
 
 );
@@ -2188,7 +2193,7 @@ function closePhoto() {
     document.getElementById("largePhoto")
         .removeAttribute("src");
 
-    controls.autoRotate = true;
+    holdRotation('photoViewer', false);
 }
 
 // ==========================================
@@ -2241,6 +2246,7 @@ function openGift() {
     if(started) return;
 
     started = true;
+    holdRotation('intro', false);
 
     clock.start();
 
@@ -2796,7 +2802,8 @@ function changeShape(shape) {
     morphStart.set(positions);
 
     targetShape = shape;
-    if(shape==='galaxy') {controls.autoRotate=false;camera.position.set(0,5.8,Math.max(32,34/camera.aspect));controls.target.set(0,4.8,0);controls.update();}
+    holdRotation('shape', true);
+    if(shape==='galaxy') {camera.position.set(0,5.8,Math.max(32,34/camera.aspect));controls.target.set(0,4.8,0);controls.update();}
     if(shape==='tree') resetCamera();
     shapeTransition = 0;
 
@@ -2841,7 +2848,10 @@ function updateMorph(delta) {
     if(shapeTransition >= 1) {
 
         currentShape = targetShape;
-        if(targetShape==='tree') startSpiral();
+        if(targetShape==='tree') {
+            holdRotation('shape', false);
+            startSpiral();
+        }
     }
 }
 
@@ -3435,8 +3445,7 @@ async function startHandControl() {
         await handVideo.play();
 
         handEnabled = true;
-
-        controls.autoRotate = false;
+        holdRotation('hands', true);
 
         handCamera.style.display = "block";
 
@@ -3499,7 +3508,7 @@ function stopHandControl() {
 
     handButton.textContent = "✋ ENABLE HAND CONTROL";
 
-    controls.autoRotate = true;
+    holdRotation('hands', false);
 
     previousHandX = null;
 
@@ -3582,10 +3591,6 @@ function handAnimation(now) {
 
     });
 
-    if(handEnabled) {
-
-        controls.autoRotate = false;
-    }
 }
 
 requestAnimationFrame(handAnimation);
@@ -3788,11 +3793,14 @@ function chooseTab(editing){
   panel.scrollTop=0;
 }
 function openPanel(editing=false){
-  controls.autoRotate=false;
+  holdRotation('sylPanel',true);
   panel.hidden=false;
   chooseTab(editing);
 }
-function closePanel(){panel.hidden=true}
+function closePanel(){
+  panel.hidden=true;
+  holdRotation('sylPanel',false);
+}
 $('sylClose').onclick=closePanel;
 $('browseTab').onclick=()=>chooseTab(false);
 $('treeTab').onclick=()=>chooseTab(true);
@@ -3893,7 +3901,6 @@ function maskImage(o){
 }
 function frontView(o){
   window.giftShape('tree');
-  controls.autoRotate=false;
   const d=Math.max(19,17/camera.aspect);
   controls.target.set(0,4.8,0);
   camera.position.set(o.cos*d,5.8,o.sin*d);
@@ -3905,7 +3912,6 @@ function add(item,restore=false){
     const distance=camera.position.distanceTo(controls.target);
     if(distance<14||distance>Math.max(28,20/camera.aspect)||Math.abs(camera.position.y-5.8)>5||
        controls.target.distanceTo(new THREE.Vector3(0,4.8,0))>.25)resetCamera();
-    controls.autoRotate=false;
     controls.update();
   }
   const facing=Math.atan2(camera.position.z,camera.position.x)/rad;
@@ -3947,6 +3953,7 @@ function add(item,restore=false){
 }
 function remove(o){
   const n=placed.indexOf(o);if(n<0)return;
+  holdRotation(o,false);
   o.el.remove();group.remove(o.anchor);placed.splice(n,1);
   refresh();save();
 }
@@ -3955,8 +3962,9 @@ function bindMove(o){
   let drag=null;
   el.onpointerdown=e=>{
     if(!e.isPrimary || e.button!==0)return;
-    e.preventDefault();controls.autoRotate=false;
+    e.preventDefault();
     el.setPointerCapture(e.pointerId);
+    holdRotation(o,true);
     const facing=Math.atan2(camera.position.z,camera.position.x);
     const offset=o.a*rad-facing;
     drag={x:e.clientX,y:e.clientY,h:o.h,unit:o.unit,facing,offset:Math.sin(offset),id:e.pointerId,moved:false};
@@ -3975,8 +3983,9 @@ function bindMove(o){
     if(!drag||e.pointerId!==drag.id)return;
     const moved=drag.moved;drag=null;
     refresh(o.id);
+    if(!moved && e.type==='pointerup')openPanel(true);
+    holdRotation(o,false);
     if(moved)save();
-    else if(e.type==='pointerup')openPanel(true);
   }
   el.onpointerup=el.onpointercancel=el.onlostpointercapture=end;
 }
