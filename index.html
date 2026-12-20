@@ -7,6 +7,7 @@
 <title>Christmas Memories</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -24,9 +25,60 @@ canvas {
     touch-action: none;
 }
 
+button, .upload {
+    background: rgba(12,18,14,.85);
+    color: #e8d9b4;
+    border: 1px solid #73664a;
+    border-radius: 5px;
+    padding: 11px 14px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(12px);
+}
+
+button:hover, .upload:hover {
+    background: #51452d;
+}
+
+#intro {
+    position: fixed;
+    inset: 0;
+    background: #020403;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 25px;
+    transition: opacity 1.8s;
+}
+
+#intro h1 {
+    font-size: clamp(25px, 5vw, 48px);
+    font-weight: normal;
+    letter-spacing: 3px;
+    line-height: 1.5;
+}
+
+#intro p {
+    opacity: .55;
+    letter-spacing: 4px;
+    font-size: 11px;
+}
+
+#openGift {
+    margin-top: 35px;
+    padding: 17px 28px;
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
 #heading {
     position: fixed;
-    top: 22px;
+    top: 24px;
     width: 100%;
     text-align: center;
     pointer-events: none;
@@ -43,7 +95,7 @@ canvas {
 #heading p {
     font-size: 10px;
     letter-spacing: 4px;
-    opacity: .6;
+    opacity: .55;
 }
 
 #controls {
@@ -55,39 +107,20 @@ canvas {
     flex-wrap: wrap;
     justify-content: center;
     gap: 7px;
-    width: 94%;
+    width: 95%;
     z-index: 10;
-}
-
-button, .upload {
-    background: rgba(12,18,14,.85);
-    color: #e8d9b4;
-    border: 1px solid #73664a;
-    border-radius: 5px;
-    padding: 10px 13px;
-    cursor: pointer;
-    font-size: 10px;
-    letter-spacing: 1px;
-    backdrop-filter: blur(12px);
-}
-
-button:hover, .upload:hover {
-    background: #51452d;
 }
 
 #fileInput {
     display: none;
 }
 
-#hint {
+#musicBtn {
     position: fixed;
-    bottom: 115px;
-    width: 100%;
-    text-align: center;
-    font-size: 10px;
-    letter-spacing: 2px;
-    opacity: .5;
-    pointer-events: none;
+    top: 15px;
+    left: 15px;
+    border-radius: 30px;
+    z-index: 30;
 }
 
 #toggleUI {
@@ -97,10 +130,21 @@ button:hover, .upload:hover {
     z-index: 30;
 }
 
+#hint {
+    position: fixed;
+    bottom: 110px;
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: .5;
+    pointer-events: none;
+}
+
 #viewer {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.94);
+    background: rgba(0,0,0,.95);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -130,7 +174,7 @@ button:hover, .upload:hover {
 #manager {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.92);
+    background: rgba(0,0,0,.94);
     z-index: 90;
     display: none;
     overflow: auto;
@@ -149,7 +193,7 @@ button:hover, .upload:hover {
 #photoList {
     display: grid;
     grid-template-columns:
-        repeat(auto-fill, minmax(130px, 1fr));
+        repeat(auto-fill,minmax(130px,1fr));
     gap: 15px;
 }
 
@@ -171,9 +215,39 @@ button:hover, .upload:hover {
     margin-top: 7px;
 }
 
+#settings {
+    position: fixed;
+    right: 20px;
+    top: 70px;
+    width: min(300px,90vw);
+    padding: 22px;
+    background: rgba(8,14,10,.96);
+    border: 1px solid #73664a;
+    border-radius: 12px;
+    z-index: 60;
+    display: none;
+}
+
+#settings label {
+    display: block;
+    margin-top: 18px;
+    font-size: 12px;
+}
+
+#settings input {
+    width: 100%;
+    accent-color: #c8a96b;
+    margin: 12px 0;
+}
+
+#settings h3 {
+    font-weight: normal;
+    letter-spacing: 2px;
+}
+
 #notice {
     position: fixed;
-    top: 90px;
+    top: 100px;
     left: 50%;
     transform: translateX(-50%);
     background: #20291e;
@@ -187,6 +261,11 @@ button:hover, .upload:hover {
 }
 
 @media(max-width:600px) {
+
+    #heading {
+        top: 65px;
+    }
+
     #heading h1 {
         font-size: 16px;
         letter-spacing: 3px;
@@ -195,10 +274,6 @@ button:hover, .upload:hover {
     #heading p {
         font-size: 9px;
         letter-spacing: 2px;
-    }
-
-    #heading {
-        top: 55px;
     }
 
     #hint {
@@ -210,14 +285,47 @@ button:hover, .upload:hover {
         padding: 9px;
     }
 }
+
 </style>
 </head>
 
 <body>
 
+<!-- OPENING SCREEN -->
+
+<div id="intro">
+
+    <p>CHRISTMAS 2026</p>
+
+    <h1>
+        I made a little<br>
+        universe for you.
+    </h1>
+
+    <button id="openGift" onclick="openGift()">
+        OPEN YOUR CHRISTMAS GIFT ♡
+    </button>
+
+</div>
+
+<!-- MUSIC -->
+
+<audio id="bgMusic" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" onclick="toggleMusic()">
+    ♫ PLAY MUSIC
+</button>
+
+<!-- TITLE -->
+
 <div id="heading">
+
     <h1>CHRISTMAS MEMORIES</h1>
+
     <p>A LITTLE UNIVERSE OF US</p>
+
 </div>
 
 <button id="toggleUI" onclick="toggleUI()">
@@ -228,28 +336,114 @@ button:hover, .upload:hover {
     DRAG TO ROTATE · SCROLL TO ZOOM · TAP A PHOTO
 </div>
 
+<!-- CONTROLS -->
+
 <div id="controls">
 
     <button onclick="changeColor(0)">FOREST</button>
+
     <button onclick="changeColor(1)">GOLD</button>
+
     <button onclick="changeColor(2)">ICE</button>
+
     <button onclick="changeColor(3)">RED</button>
+
     <button onclick="changeColor(4)">PURPLE</button>
+
     <button onclick="changeColor(5)">RAINBOW</button>
+
     <button onclick="changeColor(6)">AUTO COLOR</button>
 
-    <button onclick="startSpiral()">RAINBOW SPIRAL</button>
+    <button onclick="startSpiral()">
+        RAINBOW SPIRAL
+    </button>
 
     <label class="upload">
         + ADD PHOTOS
-        <input id="fileInput" type="file"
-               accept="image/*" multiple>
+        <input id="fileInput"
+               type="file"
+               accept="image/*"
+               multiple>
     </label>
 
-    <button onclick="openManager()">MANAGE PHOTOS</button>
-    <button onclick="resetCamera()">RESET VIEW</button>
+    <button onclick="openManager()">
+        MANAGE PHOTOS
+    </button>
+
+    <button onclick="toggleSettings()">
+        SETTINGS
+    </button>
+
+    <button onclick="resetCamera()">
+        RESET VIEW
+    </button>
 
 </div>
+
+<!-- SETTINGS PANEL -->
+
+<div id="settings">
+
+    <h3>Cinematic Settings</h3>
+
+    <label>
+        Spiral duration:
+        <span id="durationValue">9</span>s
+    </label>
+
+    <input type="range"
+           min="3"
+           max="25"
+           step="0.5"
+           value="9"
+           oninput="setDuration(this.value)">
+
+    <label>
+        Acceleration:
+        <span id="powerValue">3.6</span>
+    </label>
+
+    <input type="range"
+           min="1"
+           max="5"
+           step="0.1"
+           value="3.6"
+           oninput="setPower(this.value)">
+
+    <label>
+        Spiral turns:
+        <span id="turnsValue">8</span>
+    </label>
+
+    <input type="range"
+           min="3"
+           max="15"
+           step="1"
+           value="8"
+           oninput="setTurns(this.value)">
+
+    <label>
+        Music volume:
+        <span id="volumeValue">50</span>%
+    </label>
+
+    <input type="range"
+           min="0"
+           max="100"
+           value="50"
+           oninput="setVolume(this.value)">
+
+    <button onclick="startSpiral()">
+        REPLAY SPIRAL
+    </button>
+
+    <button onclick="toggleSettings()">
+        CLOSE
+    </button>
+
+</div>
+
+<!-- PHOTO VIEWER -->
 
 <div id="viewer">
 
@@ -257,15 +451,20 @@ button:hover, .upload:hover {
 
     <div class="viewer-buttons">
 
-        <button onclick="closePhoto()">CLOSE</button>
+        <button onclick="closePhoto()">
+            CLOSE
+        </button>
 
-        <button class="danger" onclick="deleteSelectedPhoto()">
+        <button class="danger"
+                onclick="deleteSelectedPhoto()">
             DELETE PHOTO
         </button>
 
     </div>
 
 </div>
+
+<!-- PHOTO MANAGER -->
 
 <div id="manager">
 
@@ -274,11 +473,16 @@ button:hover, .upload:hover {
         <h2>Memory Collection</h2>
 
         <div>
-            <button class="danger" onclick="deleteAllPhotos()">
+
+            <button class="danger"
+                    onclick="deleteAllPhotos()">
                 DELETE ALL
             </button>
 
-            <button onclick="closeManager()">CLOSE ×</button>
+            <button onclick="closeManager()">
+                CLOSE ×
+            </button>
+
         </div>
 
     </div>
@@ -289,27 +493,39 @@ button:hover, .upload:hover {
 
 <div id="notice"></div>
 
+<!-- THREE JS -->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
 <script>
 
-// ============================================
-// SETTINGS
-// ============================================
+// ==========================================
+// MAIN SETTINGS
+// ==========================================
 
 const COUNT = 350000;
+
 const HEIGHT = 9;
+
 const WIDTH = 3.65;
 
 const SPIRAL_COUNT = 32000;
-const SPIRAL_TURNS = 8;
-const SPIRAL_DURATION = 8;
-const SPIRAL_REPEAT = 14;
 
-// Permanent photos from GitHub.
-// Add your photo paths here.
+let SPIRAL_TURNS = 8;
+
+let SPIRAL_DURATION = 9;
+
+let SPIRAL_POWER = 3.6;
+
+const SPIRAL_HOLD = 3;
+
+const SPIRAL_FADE = 2;
+
+let started = false;
+
+// Permanent photos uploaded to GitHub.
 
 const savedPhotos = [
 
@@ -319,9 +535,9 @@ const savedPhotos = [
 
 ];
 
-// ============================================
+// ==========================================
 // SCENE
-// ============================================
+// ==========================================
 
 const scene = new THREE.Scene();
 
@@ -335,42 +551,58 @@ const camera = new THREE.PerspectiveCamera(
 );
 
 const renderer = new THREE.WebGLRenderer({
+
     antialias: false,
+
     powerPreference: "high-performance"
+
 });
 
-renderer.setSize(innerWidth, innerHeight);
-
 renderer.setPixelRatio(
-    Math.min(devicePixelRatio, 1.5)
+    Math.min(devicePixelRatio,1.5)
 );
+
+renderer.setSize(innerWidth,innerHeight);
 
 document.body.appendChild(renderer.domElement);
 
 const controls = new THREE.OrbitControls(
+
     camera,
+
     renderer.domElement
+
 );
 
-controls.target.set(0, 4.8, 0);
+controls.target.set(0,4.8,0);
+
 controls.enableDamping = true;
+
 controls.dampingFactor = 0.065;
+
 controls.enablePan = true;
+
 controls.minDistance = 1.3;
-controls.maxDistance = 60;
+
+controls.maxDistance = 65;
+
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.4;
+
+controls.autoRotateSpeed = 0.35;
 
 function resetCamera() {
 
     const distance = Math.max(
+
         19,
+
         17 / camera.aspect
+
     );
 
-    camera.position.set(0, 5.8, distance);
+    camera.position.set(0,5.8,distance);
 
-    controls.target.set(0, 4.8, 0);
+    controls.target.set(0,4.8,0);
 
     controls.autoRotate = true;
 
@@ -380,112 +612,130 @@ function resetCamera() {
 resetCamera();
 
 const tree = new THREE.Group();
+
 scene.add(tree);
 
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(false);
 
-let spiralStart = 4;
-let lastSpiral = 4;
+let spiralStart = 4.5;
 
-// ============================================
-// NATURAL TREE SHAPE
-// ============================================
+let lastSpiral = 4.5;
 
-function treeRadius(h, angle) {
+// ==========================================
+// TREE SHAPE
+// ==========================================
+
+function treeRadius(h,angle) {
 
     const t = Math.max(
-        0, Math.min(h / HEIGHT, 1)
+
+        0,
+
+        Math.min(h / HEIGHT,1)
+
     );
 
     const layer = (t * 12) % 1;
 
     const envelope =
-        WIDTH * Math.pow(1 - t, 0.85);
+
+        WIDTH * Math.pow(1 - t,0.85);
 
     const branches =
-        0.67 + 0.33 * Math.pow(1 - layer, 1.8);
+
+        0.67 + 0.33 * Math.pow(1-layer,1.8);
 
     const irregular =
+
         1
-        + 0.09 * Math.sin(angle * 9 + h * 2)
-        + 0.05 * Math.cos(angle * 17 - h * 3);
+
+        + 0.09 * Math.sin(angle*9+h*2)
+
+        + 0.05 * Math.cos(angle*17-h*3);
 
     return envelope * branches * irregular;
 }
 
-// ============================================
-// 350,000 PIXEL PARTICLES
-// ============================================
+// ==========================================
+// PARTICLE TREE
+// ==========================================
 
-const positions = new Float32Array(COUNT * 3);
-const origins = new Float32Array(COUNT * 3);
+const positions = new Float32Array(COUNT*3);
+
+const origins = new Float32Array(COUNT*3);
+
 const seeds = new Float32Array(COUNT);
+
 const sizes = new Float32Array(COUNT);
 
-for (let i = 0; i < COUNT; i++) {
+for(let i=0;i<COUNT;i++) {
 
-    const h = Math.pow(Math.random(), 1.3) * HEIGHT;
+    const h = Math.pow(Math.random(),1.3)*HEIGHT;
 
-    const angle = Math.random() * Math.PI * 2;
+    const a = Math.random()*Math.PI*2;
 
-    const radius =
-        treeRadius(h, angle)
-        * Math.pow(Math.random(), 0.28);
+    const r = treeRadius(h,a)
+        * Math.pow(Math.random(),0.28);
 
-    positions[i * 3] =
-        Math.cos(angle) * radius;
+    positions[i*3] = Math.cos(a)*r;
 
-    positions[i * 3 + 1] =
-        h + 0.5;
+    positions[i*3+1] = h+0.5;
 
-    positions[i * 3 + 2] =
-        Math.sin(angle) * radius;
+    positions[i*3+2] = Math.sin(a)*r;
 
-    origins[i * 3] =
-        (Math.random() - 0.5) * 28;
+    origins[i*3] = (Math.random()-.5)*28;
 
-    origins[i * 3 + 1] =
-        Math.random() * 20;
+    origins[i*3+1] = Math.random()*20;
 
-    origins[i * 3 + 2] =
-        (Math.random() - 0.5) * 28;
+    origins[i*3+2] = (Math.random()-.5)*28;
 
     seeds[i] = Math.random();
 
-    sizes[i] =
-        0.45 + Math.random() * 0.9;
+    sizes[i] = 0.45+Math.random()*0.9;
 }
 
 const geometry = new THREE.BufferGeometry();
 
 geometry.setAttribute(
+
     "position",
-    new THREE.BufferAttribute(positions, 3)
+
+    new THREE.BufferAttribute(positions,3)
+
 );
 
 geometry.setAttribute(
+
     "aOrigin",
-    new THREE.BufferAttribute(origins, 3)
+
+    new THREE.BufferAttribute(origins,3)
+
 );
 
 geometry.setAttribute(
+
     "aSeed",
-    new THREE.BufferAttribute(seeds, 1)
+
+    new THREE.BufferAttribute(seeds,1)
+
 );
 
 geometry.setAttribute(
+
     "aSize",
-    new THREE.BufferAttribute(sizes, 1)
+
+    new THREE.BufferAttribute(sizes,1)
+
 );
 
 const uniforms = {
 
-    uTime: { value: 0 },
+    uTime: {value:0},
 
-    uMode: { value: 0 },
+    uMode: {value:0},
 
     uPixelRatio: {
-        value: renderer.getPixelRatio()
+        value:renderer.getPixelRatio()
     }
 
 };
@@ -510,39 +760,43 @@ const material = new THREE.ShaderMaterial({
         void main() {
 
             float reveal = clamp(
-                (uTime - position.y * 0.15) / 3.0,
+                (uTime-position.y*0.15)/3.0,
                 0.0,
                 1.0
             );
 
             reveal =
-                reveal * reveal * (3.0 - 2.0 * reveal);
+                reveal*reveal*(3.0-2.0*reveal);
 
-            vec3 p = mix(aOrigin, position, reveal);
+            vec3 p = mix(
+                aOrigin,
+                position,
+                reveal
+            );
 
             p.x += sin(
-                uTime * 0.9 + aSeed * 90.0
-            ) * 0.012;
+                uTime*0.9+aSeed*90.0
+            )*0.012;
 
             p.z += cos(
-                uTime * 0.9 + aSeed * 90.0
-            ) * 0.012;
+                uTime*0.9+aSeed*90.0
+            )*0.012;
 
             vHeight = position.y;
             vSeed = aSeed;
-            vAngle = atan(position.z, position.x);
+            vAngle = atan(position.z,position.x);
 
             vec4 mv =
-                modelViewMatrix * vec4(p, 1.0);
+                modelViewMatrix*vec4(p,1.0);
 
             gl_Position =
-                projectionMatrix * mv;
+                projectionMatrix*mv;
 
             gl_PointSize = clamp(
-                aSize * 19.0 / max(1.0, -mv.z),
+                aSize*19.0/max(1.0,-mv.z),
                 0.65,
                 3.5
-            ) * uPixelRatio;
+            )*uPixelRatio;
         }
 
     `,
@@ -559,77 +813,81 @@ const material = new THREE.ShaderMaterial({
         vec3 hsv(vec3 c) {
 
             vec4 K = vec4(
-                1.0, 0.6666667, 0.3333333, 3.0
+                1.0,0.6666667,0.3333333,3.0
             );
 
             vec3 p = abs(
-                fract(c.xxx + K.xyz) * 6.0 - K.www
+                fract(c.xxx+K.xyz)*6.0-K.www
             );
 
-            return c.z * mix(
+            return c.z*mix(
                 K.xxx,
-                clamp(p - K.xxx, 0.0, 1.0),
+                clamp(p-K.xxx,0.0,1.0),
                 c.y
             );
         }
 
         vec3 palette(float mode) {
 
-            float s = pow(vSeed, 1.8);
+            float s = pow(vSeed,1.8);
 
-            if (mode < 0.5) {
+            if(mode<0.5) {
 
                 return mix(
-                    vec3(0.025, 0.08, 0.025),
-                    vec3(0.55, 0.68, 0.23),
+                    vec3(0.025,0.08,0.025),
+                    vec3(0.55,0.68,0.23),
                     s
                 );
             }
 
-            if (mode < 1.5) {
+            if(mode<1.5) {
 
                 return mix(
-                    vec3(0.12, 0.06, 0.015),
-                    vec3(0.98, 0.78, 0.38),
+                    vec3(0.12,0.06,0.015),
+                    vec3(0.98,0.78,0.38),
                     s
                 );
             }
 
-            if (mode < 2.5) {
+            if(mode<2.5) {
 
                 return mix(
-                    vec3(0.02, 0.07, 0.16),
-                    vec3(0.62, 0.90, 1.0),
+                    vec3(0.02,0.07,0.16),
+                    vec3(0.62,0.90,1.0),
                     s
                 );
             }
 
-            if (mode < 3.5) {
+            if(mode<3.5) {
 
                 return mix(
-                    vec3(0.13, 0.01, 0.02),
-                    vec3(0.98, 0.24, 0.19),
+                    vec3(0.13,0.01,0.02),
+                    vec3(0.98,0.24,0.19),
                     s
                 );
             }
 
-            if (mode < 4.5) {
+            if(mode<4.5) {
 
                 return mix(
-                    vec3(0.06, 0.02, 0.14),
-                    vec3(0.78, 0.44, 0.98),
+                    vec3(0.06,0.02,0.14),
+                    vec3(0.78,0.44,0.98),
                     s
                 );
             }
 
             return hsv(vec3(
+
                 fract(
-                    vHeight * 0.12
-                    + vAngle * 0.08
-                    + uTime * 0.035
+                    vHeight*0.12
+                    +vAngle*0.08
+                    +uTime*0.035
                 ),
+
                 0.75,
-                0.18 + vSeed * 0.72
+
+                0.18+vSeed*0.72
+
             ));
         }
 
@@ -637,17 +895,24 @@ const material = new THREE.ShaderMaterial({
 
             vec3 color;
 
-            if (uMode > 5.5) {
+            if(uMode>5.5) {
 
-                float cycle = mod(uTime / 7.0, 6.0);
+                float cycle = mod(uTime/7.0,6.0);
 
                 float a = floor(cycle);
-                float b = mod(a + 1.0, 6.0);
+
+                float b = mod(a+1.0,6.0);
 
                 color = mix(
+
                     palette(a),
+
                     palette(b),
-                    smoothstep(0.0, 1.0, fract(cycle))
+
+                    smoothstep(
+                        0.0,1.0,fract(cycle)
+                    )
+
                 );
 
             } else {
@@ -656,16 +921,19 @@ const material = new THREE.ShaderMaterial({
             }
 
             float sparkle = pow(
+
                 max(
                     0.0,
-                    sin(uTime * 2.0 + vSeed * 900.0)
+                    sin(uTime*2.0+vSeed*900.0)
                 ),
+
                 24.0
+
             );
 
-            color += sparkle * vSeed * 0.28;
+            color += sparkle*vSeed*0.28;
 
-            gl_FragColor = vec4(color, 1.0);
+            gl_FragColor = vec4(color,1.0);
         }
 
     `
@@ -673,58 +941,73 @@ const material = new THREE.ShaderMaterial({
 });
 
 const particles = new THREE.Points(
+
     geometry,
+
     material
+
 );
 
 particles.frustumCulled = false;
 
 tree.add(particles);
 
-// ============================================
-// RAINBOW SPIRAL
-// ============================================
+// ==========================================
+// CINEMATIC RAINBOW SPIRAL
+// ==========================================
 
 const spiralPositions =
-    new Float32Array(SPIRAL_COUNT * 3);
+
+    new Float32Array(SPIRAL_COUNT*3);
 
 const spiralColors =
-    new Float32Array(SPIRAL_COUNT * 3);
+
+    new Float32Array(SPIRAL_COUNT*3);
 
 const spiralGeometry =
+
     new THREE.BufferGeometry();
 
 spiralGeometry.setAttribute(
+
     "position",
-    new THREE.BufferAttribute(spiralPositions, 3)
+
+    new THREE.BufferAttribute(spiralPositions,3)
+
 );
 
 spiralGeometry.setAttribute(
+
     "color",
-    new THREE.BufferAttribute(spiralColors, 3)
+
+    new THREE.BufferAttribute(spiralColors,3)
+
 );
 
-spiralGeometry.setDrawRange(0, 0);
+spiralGeometry.setDrawRange(0,0);
 
 const spiralMaterial = new THREE.PointsMaterial({
 
-    size: 0.026,
+    size:0.026,
 
-    vertexColors: true,
+    vertexColors:true,
 
-    transparent: true,
+    transparent:true,
 
-    opacity: 0.95,
+    opacity:0.95,
 
-    depthWrite: false,
+    depthWrite:false,
 
-    blending: THREE.AdditiveBlending
+    blending:THREE.AdditiveBlending
 
 });
 
 const spiral = new THREE.Points(
+
     spiralGeometry,
+
     spiralMaterial
+
 );
 
 spiral.frustumCulled = false;
@@ -735,6 +1018,8 @@ const spiralColor = new THREE.Color();
 
 function startSpiral() {
 
+    if(!started) return;
+
     spiralStart = clock.getElapsedTime();
 
     lastSpiral = spiralStart;
@@ -742,79 +1027,122 @@ function startSpiral() {
 
 function updateSpiral(time) {
 
-    const elapsed = time - spiralStart;
+    const elapsed = time-spiralStart;
 
-    if (elapsed < 0 || elapsed > 12) {
+    const totalDuration =
+
+        SPIRAL_DURATION+SPIRAL_HOLD+SPIRAL_FADE;
+
+    if(elapsed<0 || elapsed>totalDuration) {
 
         spiral.visible = false;
+
         return;
     }
 
     spiral.visible = true;
 
-    const progress = Math.min(
-        elapsed / SPIRAL_DURATION,
-        1
+    // Cinematic acceleration.
+
+    const rawProgress = Math.max(
+
+        0,
+
+        Math.min(elapsed/SPIRAL_DURATION,1)
+
+    );
+
+    const progress = Math.pow(
+
+        rawProgress,
+
+        SPIRAL_POWER
+
     );
 
     const visibleCount = Math.floor(
-        SPIRAL_COUNT * progress
+
+        SPIRAL_COUNT*progress
+
     );
 
     spiralGeometry.setDrawRange(
+
         0,
+
         visibleCount
+
     );
 
+    // Hold, then slowly fade.
+
     spiralMaterial.opacity =
-        elapsed < 10
+
+        elapsed<SPIRAL_DURATION+SPIRAL_HOLD
+
         ? 0.95
-        : 0.95 * Math.max(0, (12 - elapsed) / 2);
 
-    for (let i = 0; i < visibleCount; i++) {
+        : 0.95*Math.max(
 
-        const p = i / (SPIRAL_COUNT - 1);
+            0,
 
-        const h = 9.8 - p * 9.2;
+            (totalDuration-elapsed)/SPIRAL_FADE
+
+        );
+
+    for(let i=0;i<visibleCount;i++) {
+
+        const p = i/(SPIRAL_COUNT-1);
+
+        const h = 9.8-p*9.2;
 
         const angle =
-            p * Math.PI * 2 * SPIRAL_TURNS
-            + time * 0.16;
+
+            p*Math.PI*2*SPIRAL_TURNS
+
+            +time*0.12;
 
         const radius =
-            WIDTH * Math.pow(p, 0.85) + 0.17;
+
+            WIDTH*Math.pow(p,0.85)+0.17;
 
         const spread =
-            Math.sin(i * 17.31) * 0.065;
 
-        spiralPositions[i * 3] =
-            Math.cos(angle) * (radius + spread);
+            Math.sin(i*17.31)*0.065;
 
-        spiralPositions[i * 3 + 1] =
-            h + Math.cos(i * 12.7) * 0.055;
+        spiralPositions[i*3] =
 
-        spiralPositions[i * 3 + 2] =
-            Math.sin(angle) * (radius + spread);
+            Math.cos(angle)*(radius+spread);
+
+        spiralPositions[i*3+1] =
+
+            h+Math.cos(i*12.7)*0.055;
+
+        spiralPositions[i*3+2] =
+
+            Math.sin(angle)*(radius+spread);
 
         const head = Math.exp(
-            -Math.pow((progress - p) / 0.025, 2)
+
+            -Math.pow((progress-p)/0.025,2)
+
         );
 
         spiralColor.setHSL(
 
-            (p * 3.5 - time * 0.12 + 10) % 1,
+            (p*3.5-time*0.12+100)%1,
 
-            0.9,
+            0.92,
 
-            0.5 + head * 0.3
+            0.5+head*0.3
 
         );
 
-        spiralColors[i * 3] = spiralColor.r;
+        spiralColors[i*3] = spiralColor.r;
 
-        spiralColors[i * 3 + 1] = spiralColor.g;
+        spiralColors[i*3+1] = spiralColor.g;
 
-        spiralColors[i * 3 + 2] = spiralColor.b;
+        spiralColors[i*3+2] = spiralColor.b;
     }
 
     spiralGeometry.attributes.position.needsUpdate = true;
@@ -822,9 +1150,9 @@ function updateSpiral(time) {
     spiralGeometry.attributes.color.needsUpdate = true;
 }
 
-// ============================================
+// ==========================================
 // GOLDEN MAGIC CIRCLE
-// ============================================
+// ==========================================
 
 const circle = new THREE.Group();
 
@@ -832,11 +1160,11 @@ scene.add(circle);
 
 const goldMaterial = new THREE.LineBasicMaterial({
 
-    color: 0xc6a15b,
+    color:0xc6a15b,
 
-    transparent: true,
+    transparent:true,
 
-    opacity: 0.65
+    opacity:0.65
 
 });
 
@@ -844,17 +1172,17 @@ function makeCircle(radius) {
 
     const points = [];
 
-    for (let i = 0; i <= 360; i++) {
+    for(let i=0;i<=360;i++) {
 
-        const a = i / 360 * Math.PI * 2;
+        const a = i/360*Math.PI*2;
 
         points.push(new THREE.Vector3(
 
-            Math.cos(a) * radius,
+            Math.cos(a)*radius,
 
             0.03,
 
-            Math.sin(a) * radius
+            Math.sin(a)*radius
 
         ));
     }
@@ -869,31 +1197,31 @@ function makeCircle(radius) {
     ));
 }
 
-[3.8, 3.95, 4.25, 4.8, 5.0, 5.3]
+[3.8,3.95,4.25,4.8,5.0,5.3]
     .forEach(makeCircle);
 
-for (let i = 0; i < 24; i++) {
+for(let i=0;i<24;i++) {
 
-    const a = i / 24 * Math.PI * 2;
+    const a = i/24*Math.PI*2;
 
     const points = [
 
         new THREE.Vector3(
-            Math.cos(a) * 4.25,
+            Math.cos(a)*4.25,
             0.04,
-            Math.sin(a) * 4.25
+            Math.sin(a)*4.25
         ),
 
         new THREE.Vector3(
-            Math.cos(a + 0.13) * 4.8,
+            Math.cos(a+0.13)*4.8,
             0.04,
-            Math.sin(a + 0.13) * 4.8
+            Math.sin(a+0.13)*4.8
         ),
 
         new THREE.Vector3(
-            Math.cos(a + 0.26) * 4.25,
+            Math.cos(a+0.26)*4.25,
             0.04,
-            Math.sin(a + 0.26) * 4.25
+            Math.sin(a+0.26)*4.25
         )
 
     ];
@@ -908,14 +1236,13 @@ for (let i = 0; i < 24; i++) {
     ));
 }
 
-const runeCanvas =
-    document.createElement("canvas");
+const runeCanvas = document.createElement("canvas");
 
 runeCanvas.width = runeCanvas.height = 1024;
 
 const ctx = runeCanvas.getContext("2d");
 
-ctx.translate(512, 512);
+ctx.translate(512,512);
 
 ctx.fillStyle = "#c6a15b";
 
@@ -924,77 +1251,74 @@ ctx.font = "25px Georgia";
 ctx.textAlign = "center";
 
 const runes =
+
     "✧ A ✦ M ✧ O ✦ R ✧ E ✦ N ✧ O ✦ E ✧ L ".repeat(3);
 
-for (let i = 0; i < runes.length; i++) {
+for(let i=0;i<runes.length;i++) {
 
     ctx.save();
 
-    ctx.rotate(
-        i / runes.length * Math.PI * 2
-    );
+    ctx.rotate(i/runes.length*Math.PI*2);
 
-    ctx.fillText(runes[i], 0, -445);
+    ctx.fillText(runes[i],0,-445);
 
     ctx.restore();
 }
 
 const runePlane = new THREE.Mesh(
 
-    new THREE.PlaneGeometry(10.6, 10.6),
+    new THREE.PlaneGeometry(10.6,10.6),
 
     new THREE.MeshBasicMaterial({
 
-        map: new THREE.CanvasTexture(runeCanvas),
+        map:new THREE.CanvasTexture(runeCanvas),
 
-        transparent: true,
+        transparent:true,
 
-        depthWrite: false,
+        depthWrite:false,
 
-        side: THREE.DoubleSide
+        side:THREE.DoubleSide
 
     })
 
 );
 
-runePlane.rotation.x = -Math.PI / 2;
+runePlane.rotation.x = -Math.PI/2;
 
 runePlane.position.y = 0.05;
 
 circle.add(runePlane);
 
-// ============================================
-// PARTICLE STAR
-// ============================================
+// ==========================================
+// GOLDEN PIXEL STAR
+// ==========================================
 
 const starPositions = [];
 
 const starVertices = [];
 
-for (let i = 0; i < 10; i++) {
+for(let i=0;i<10;i++) {
 
-    const a =
-        Math.PI / 2 + i * Math.PI / 5;
+    const a = Math.PI/2+i*Math.PI/5;
 
-    const r =
-        i % 2 === 0 ? 0.62 : 0.26;
+    const r = i%2===0 ? 0.62 : 0.26;
 
     starVertices.push(new THREE.Vector2(
 
-        Math.cos(a) * r,
+        Math.cos(a)*r,
 
-        Math.sin(a) * r
+        Math.sin(a)*r
 
     ));
 }
 
-for (let i = 0; i < 10000; i++) {
+for(let i=0;i<10000;i++) {
 
-    const edge = Math.floor(Math.random() * 10);
+    const edge = Math.floor(Math.random()*10);
 
     const a = starVertices[edge];
 
-    const b = starVertices[(edge + 1) % 10];
+    const b = starVertices[(edge+1)%10];
 
     const t = Math.random();
 
@@ -1002,11 +1326,11 @@ for (let i = 0; i < 10000; i++) {
 
     starPositions.push(
 
-        (a.x * t + b.x * (1 - t)) * r,
+        (a.x*t+b.x*(1-t))*r,
 
-        (a.y * t + b.y * (1 - t)) * r,
+        (a.y*t+b.y*(1-t))*r,
 
-        (Math.random() - 0.5) * 0.12
+        (Math.random()-.5)*0.12
 
     );
 }
@@ -1018,7 +1342,9 @@ starGeometry.setAttribute(
     "position",
 
     new THREE.Float32BufferAttribute(
-        starPositions, 3
+
+        starPositions,3
+
     )
 
 );
@@ -1029,13 +1355,13 @@ const star = new THREE.Points(
 
     new THREE.PointsMaterial({
 
-        color: 0xffd68a,
+        color:0xffd68a,
 
-        size: 0.017,
+        size:0.017,
 
-        transparent: true,
+        transparent:true,
 
-        opacity: 0.95
+        opacity:0.95
 
     })
 
@@ -1045,25 +1371,29 @@ star.position.y = 10;
 
 tree.add(star);
 
-// ============================================
+// ==========================================
 // STARDUST
-// ============================================
+// ==========================================
 
 const SNOW_COUNT = 10000;
 
 const snowPositions =
-    new Float32Array(SNOW_COUNT * 3);
 
-for (let i = 0; i < SNOW_COUNT; i++) {
+    new Float32Array(SNOW_COUNT*3);
 
-    snowPositions[i * 3] =
-        (Math.random() - 0.5) * 48;
+for(let i=0;i<SNOW_COUNT;i++) {
 
-    snowPositions[i * 3 + 1] =
-        Math.random() * 25;
+    snowPositions[i*3] =
 
-    snowPositions[i * 3 + 2] =
-        (Math.random() - 0.5) * 48;
+        (Math.random()-.5)*48;
+
+    snowPositions[i*3+1] =
+
+        Math.random()*25;
+
+    snowPositions[i*3+2] =
+
+        (Math.random()-.5)*48;
 }
 
 const snowGeometry = new THREE.BufferGeometry();
@@ -1072,7 +1402,7 @@ snowGeometry.setAttribute(
 
     "position",
 
-    new THREE.BufferAttribute(snowPositions, 3)
+    new THREE.BufferAttribute(snowPositions,3)
 
 );
 
@@ -1082,13 +1412,13 @@ const snow = new THREE.Points(
 
     new THREE.PointsMaterial({
 
-        color: 0xb7b6a0,
+        color:0xb7b6a0,
 
-        size: 0.018,
+        size:0.018,
 
-        transparent: true,
+        transparent:true,
 
-        opacity: 0.45
+        opacity:0.45
 
     })
 
@@ -1096,15 +1426,15 @@ const snow = new THREE.Points(
 
 scene.add(snow);
 
-// ============================================
+// ==========================================
 // GIFT BOXES
-// ============================================
+// ==========================================
 
-for (let i = 0; i < 9; i++) {
+for(let i=0;i<9;i++) {
 
     const gift = new THREE.Group();
 
-    const s = 0.35 + Math.random() * 0.4;
+    const s = 0.35+Math.random()*0.4;
 
     const giftColor = [
 
@@ -1114,15 +1444,15 @@ for (let i = 0; i < 9; i++) {
 
         0x9c783b
 
-    ][i % 3];
+    ][i%3];
 
     gift.add(new THREE.Mesh(
 
-        new THREE.BoxGeometry(s, s, s),
+        new THREE.BoxGeometry(s,s,s),
 
         new THREE.MeshBasicMaterial({
 
-            color: giftColor
+            color:giftColor
 
         })
 
@@ -1131,14 +1461,18 @@ for (let i = 0; i < 9; i++) {
     const ribbon = new THREE.Mesh(
 
         new THREE.BoxGeometry(
-            s * 0.14,
-            s * 1.015,
-            s * 1.015
+
+            s*0.14,
+
+            s*1.015,
+
+            s*1.015
+
         ),
 
         new THREE.MeshBasicMaterial({
 
-            color: 0xc8a96b
+            color:0xc8a96b
 
         })
 
@@ -1148,19 +1482,19 @@ for (let i = 0; i < 9; i++) {
 
     const ribbon2 = ribbon.clone();
 
-    ribbon2.rotation.y = Math.PI / 2;
+    ribbon2.rotation.y = Math.PI/2;
 
     gift.add(ribbon2);
 
-    const a = i / 9 * Math.PI * 2;
+    const a = i/9*Math.PI*2;
 
     gift.position.set(
 
-        Math.cos(a) * 3,
+        Math.cos(a)*3,
 
-        s / 2,
+        s/2,
 
-        Math.sin(a) * 3
+        Math.sin(a)*3
 
     );
 
@@ -1169,29 +1503,34 @@ for (let i = 0; i < 9; i++) {
     tree.add(gift);
 }
 
-// ============================================
-// LOCAL PHOTO DATABASE
-// ============================================
+// ==========================================
+// PHOTO DATABASE
+// ==========================================
 
 let db = null;
 
 function openDatabase() {
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject)=>{
 
         const request = indexedDB.open(
-            "ChristmasMemoriesV4", 1
+
+            "ChristmasMemoriesV4",1
+
         );
 
         request.onupgradeneeded = function(e) {
 
             const database = e.target.result;
 
-            if (!database.objectStoreNames.contains("photos")) {
+            if(!database.objectStoreNames.contains("photos")) {
 
                 database.createObjectStore(
+
                     "photos",
-                    { keyPath: "id" }
+
+                    {keyPath:"id"}
+
                 );
             }
         };
@@ -1207,27 +1546,30 @@ function openDatabase() {
     });
 }
 
-function databaseWrite(action, value) {
+function databaseWrite(action,value) {
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject)=>{
 
-        if (!db) {
+        if(!db) {
 
             reject(new Error("Database unavailable"));
+
             return;
         }
 
         const tx = db.transaction(
-            "photos", "readwrite"
+
+            "photos","readwrite"
+
         );
 
         const store = tx.objectStore("photos");
 
-        if (action === "put") store.put(value);
+        if(action==="put") store.put(value);
 
-        if (action === "delete") store.delete(value);
+        if(action==="delete") store.delete(value);
 
-        if (action === "clear") store.clear();
+        if(action==="clear") store.clear();
 
         tx.oncomplete = resolve;
 
@@ -1239,16 +1581,19 @@ function databaseWrite(action, value) {
 
 function loadDatabasePhotos() {
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject)=>{
 
         const tx = db.transaction(
-            "photos", "readonly"
+
+            "photos","readonly"
+
         );
 
         const request =
+
             tx.objectStore("photos").getAll();
 
-        request.onsuccess = () => {
+        request.onsuccess = ()=>{
 
             resolve(request.result);
         };
@@ -1262,8 +1607,11 @@ function getHiddenPhotos() {
     try {
 
         return JSON.parse(
+
             localStorage.getItem("hiddenChristmasPhotos")
+
             || "[]"
+
         );
 
     } catch {
@@ -1276,7 +1624,7 @@ function hidePermanentPhoto(url) {
 
     const hidden = getHiddenPhotos();
 
-    if (!hidden.includes(url)) {
+    if(!hidden.includes(url)) {
 
         hidden.push(url);
     }
@@ -1290,9 +1638,9 @@ function hidePermanentPhoto(url) {
     );
 }
 
-// ============================================
+// ==========================================
 // PHOTO SYSTEM
-// ============================================
+// ==========================================
 
 const photos = [];
 
@@ -1306,24 +1654,25 @@ let selectedPhoto = null;
 
 function arrangePhotos() {
 
-    photos.forEach((photo, i) => {
+    photos.forEach((photo,i)=>{
 
         const h =
-            1.4 + ((i * 0.61803398875) % 1) * 6.3;
 
-        const a = i * 2.399963;
+            1.4+((i*0.61803398875)%1)*6.3;
+
+        const a = i*2.399963;
 
         const r =
-            WIDTH * Math.pow(1 - h / HEIGHT, 0.85)
-            + 0.5;
+
+            WIDTH*Math.pow(1-h/HEIGHT,0.85)+0.5;
 
         photo.frame.position.set(
 
-            Math.cos(a) * r,
+            Math.cos(a)*r,
 
-            h + 0.5,
+            h+0.5,
 
-            Math.sin(a) * r
+            Math.sin(a)*r
 
         );
     });
@@ -1331,7 +1680,7 @@ function arrangePhotos() {
 
 function addPhoto(record) {
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject)=>{
 
         textureLoader.load(
 
@@ -1342,29 +1691,34 @@ function addPhoto(record) {
                 texture.minFilter = THREE.LinearFilter;
 
                 const aspect =
-                    texture.image.width /
+
+                    texture.image.width/
+
                     texture.image.height;
 
                 const w =
-                    aspect >= 1 ? 0.9 : 0.9 * aspect;
+
+                    aspect>=1 ? 0.9 : 0.9*aspect;
 
                 const h =
-                    aspect >= 1 ? 0.9 / aspect : 0.9;
+
+                    aspect>=1 ? 0.9/aspect : 0.9;
 
                 const frame = new THREE.Group();
 
                 const border = new THREE.Mesh(
 
                     new THREE.PlaneGeometry(
-                        w + 0.09,
-                        h + 0.13
+
+                        w+0.09,h+0.13
+
                     ),
 
                     new THREE.MeshBasicMaterial({
 
-                        color: 0xd9c8a4,
+                        color:0xd9c8a4,
 
-                        side: THREE.DoubleSide
+                        side:THREE.DoubleSide
 
                     })
 
@@ -1374,13 +1728,13 @@ function addPhoto(record) {
 
                 const image = new THREE.Mesh(
 
-                    new THREE.PlaneGeometry(w, h),
+                    new THREE.PlaneGeometry(w,h),
 
                     new THREE.MeshBasicMaterial({
 
-                        map: texture,
+                        map:texture,
 
-                        side: THREE.DoubleSide
+                        side:THREE.DoubleSide
 
                     })
 
@@ -1407,7 +1761,6 @@ function addPhoto(record) {
                 arrangePhotos();
 
                 resolve();
-
             },
 
             undefined,
@@ -1417,13 +1770,13 @@ function addPhoto(record) {
     });
 }
 
-// ============================================
-// UPLOAD AND RESIZE PHOTOS
-// ============================================
+// ==========================================
+// UPLOAD PHOTOS
+// ==========================================
 
 function resizePhoto(file) {
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject)=>{
 
         const reader = new FileReader();
 
@@ -1439,35 +1792,42 @@ function resizePhoto(file) {
 
                     1,
 
-                    maxSize / Math.max(
-                        img.width, img.height
+                    maxSize/Math.max(
+
+                        img.width,img.height
+
                     )
 
                 );
 
                 const canvas =
+
                     document.createElement("canvas");
 
-                canvas.width =
-                    Math.max(1, Math.round(img.width * scale));
+                canvas.width = Math.max(
 
-                canvas.height =
-                    Math.max(1, Math.round(img.height * scale));
+                    1,Math.round(img.width*scale)
+
+                );
+
+                canvas.height = Math.max(
+
+                    1,Math.round(img.height*scale)
+
+                );
 
                 canvas.getContext("2d").drawImage(
 
-                    img,
+                    img,0,0,
 
-                    0, 0,
-
-                    canvas.width,
-
-                    canvas.height
+                    canvas.width,canvas.height
 
                 );
 
                 resolve(
-                    canvas.toDataURL("image/jpeg", 0.88)
+
+                    canvas.toDataURL("image/jpeg",0.88)
+
                 );
             };
 
@@ -1483,14 +1843,15 @@ function resizePhoto(file) {
 }
 
 document.getElementById("fileInput")
-    .addEventListener("change", async function(e) {
+    .addEventListener("change",async function(e){
 
         const files = Array.from(e.target.files);
 
         let added = 0;
+
         let saved = 0;
 
-        for (const file of files) {
+        for(const file of files) {
 
             try {
 
@@ -1498,14 +1859,15 @@ document.getElementById("fileInput")
 
                 const record = {
 
-                    id: Date.now().toString()
-                        + Math.random().toString(36).slice(2),
+                    id:Date.now().toString()
+
+                        +Math.random().toString(36).slice(2),
 
                     url,
 
-                    name: file.name,
+                    name:file.name,
 
-                    permanent: false
+                    permanent:false
 
                 };
 
@@ -1515,7 +1877,7 @@ document.getElementById("fileInput")
 
                 try {
 
-                    await databaseWrite("put", record);
+                    await databaseWrite("put",record);
 
                     saved++;
 
@@ -1526,45 +1888,46 @@ document.getElementById("fileInput")
 
             } catch {
 
-                console.warn("Cannot load", file.name);
+                console.warn("Cannot load",file.name);
             }
         }
 
         showNotice(
 
-            added + " photo(s) added. "
-            + saved + " saved on this browser."
+            added+" photo(s) added. "
+
+            +saved+" saved on this browser."
 
         );
 
         e.target.value = "";
     });
 
-// ============================================
+// ==========================================
 // DELETE PHOTOS
-// ============================================
+// ==========================================
 
 async function removePhoto(id) {
 
     const index = photos.findIndex(
 
-        photo => photo.id === id
+        photo=>photo.id===id
 
     );
 
-    if (index === -1) return false;
+    if(index===-1) return false;
 
     const photo = photos[index];
 
     try {
 
-        if (photo.permanent) {
+        if(photo.permanent) {
 
             hidePermanentPhoto(photo.url);
 
-        } else if (db) {
+        } else if(db) {
 
-            await databaseWrite("delete", photo.id);
+            await databaseWrite("delete",photo.id);
         }
 
     } catch {
@@ -1576,14 +1939,14 @@ async function removePhoto(id) {
 
     photoGroup.remove(photo.frame);
 
-    photo.frame.traverse(object => {
+    photo.frame.traverse(object=>{
 
-        if (object.geometry) {
+        if(object.geometry) {
 
             object.geometry.dispose();
         }
 
-        if (object.material) {
+        if(object.material) {
 
             object.material.dispose();
         }
@@ -1591,7 +1954,7 @@ async function removePhoto(id) {
 
     photo.texture.dispose();
 
-    photos.splice(index, 1);
+    photos.splice(index,1);
 
     arrangePhotos();
 
@@ -1600,17 +1963,11 @@ async function removePhoto(id) {
 
 async function deleteSelectedPhoto() {
 
-    if (!selectedPhoto) return;
+    if(!selectedPhoto) return;
 
-    if (!confirm("Delete this photo from the tree?")) {
+    if(!confirm("Delete this photo?")) return;
 
-        return;
-    }
-
-    const removed =
-        await removePhoto(selectedPhoto);
-
-    if (removed) {
+    if(await removePhoto(selectedPhoto)) {
 
         closePhoto();
 
@@ -1620,28 +1977,25 @@ async function deleteSelectedPhoto() {
 
 async function deleteAllPhotos() {
 
-    if (!confirm("Delete all photos from this tree?")) {
+    if(!confirm("Delete all photos?")) return;
 
-        return;
-    }
-
-    const ids = photos.map(photo => photo.id);
+    const ids = photos.map(photo=>photo.id);
 
     let deleted = 0;
 
-    for (const id of ids) {
+    for(const id of ids) {
 
-        if (await removePhoto(id)) deleted++;
+        if(await removePhoto(id)) deleted++;
     }
 
     renderPhotoList();
 
-    showNotice(deleted + " photo(s) deleted.");
+    showNotice(deleted+" photo(s) deleted.");
 }
 
-// ============================================
+// ==========================================
 // PHOTO MANAGER
-// ============================================
+// ==========================================
 
 function renderPhotoList() {
 
@@ -1649,14 +2003,14 @@ function renderPhotoList() {
 
     list.innerHTML = "";
 
-    if (photos.length === 0) {
+    if(photos.length===0) {
 
         list.textContent = "No photos yet.";
 
         return;
     }
 
-    photos.forEach(photo => {
+    photos.forEach(photo=>{
 
         const card = document.createElement("div");
 
@@ -1686,9 +2040,9 @@ function renderPhotoList() {
 
         button.onclick = async function() {
 
-            if (!confirm("Delete this photo?")) return;
+            if(!confirm("Delete this photo?")) return;
 
-            if (await removePhoto(photo.id)) {
+            if(await removePhoto(photo.id)) {
 
                 renderPhotoList();
 
@@ -1720,9 +2074,9 @@ function closeManager() {
     controls.autoRotate = true;
 }
 
-// ============================================
+// ==========================================
 // CLICK TO VIEW PHOTOS
-// ============================================
+// ==========================================
 
 const raycaster = new THREE.Raycaster();
 
@@ -1740,6 +2094,13 @@ renderer.domElement.addEventListener(
 
     function(e) {
 
+        if(!e.isPrimary) {
+
+            wasDragging = true;
+
+            return;
+        }
+
         startX = e.clientX;
 
         startY = e.clientY;
@@ -1755,13 +2116,13 @@ renderer.domElement.addEventListener(
 
     function(e) {
 
-        if (Math.hypot(
+        if(Math.hypot(
 
-            e.clientX - startX,
+            e.clientX-startX,
 
-            e.clientY - startY
+            e.clientY-startY
 
-        ) > 8) {
+        )>8) {
 
             wasDragging = true;
         }
@@ -1775,39 +2136,35 @@ renderer.domElement.addEventListener(
 
     function(e) {
 
-        if (wasDragging || !e.isPrimary) return;
+        if(wasDragging || !e.isPrimary) return;
 
-        mouse.x =
-            e.clientX / innerWidth * 2 - 1;
+        mouse.x = e.clientX/innerWidth*2-1;
 
-        mouse.y =
-            -(e.clientY / innerHeight) * 2 + 1;
+        mouse.y = -(e.clientY/innerHeight)*2+1;
 
-        raycaster.setFromCamera(mouse, camera);
+        raycaster.setFromCamera(mouse,camera);
 
         const hits = raycaster.intersectObjects(
 
-            photoGroup.children,
-
-            true
+            photoGroup.children,true
 
         );
 
         const hit = hits.find(
 
-            item => item.object.userData.photoId
+            item=>item.object.userData.photoId
 
         );
 
-        if (!hit) return;
+        if(!hit) return;
 
         const photo = photos.find(
 
-            p => p.id === hit.object.userData.photoId
+            p=>p.id===hit.object.userData.photoId
 
         );
 
-        if (!photo) return;
+        if(!photo) return;
 
         selectedPhoto = photo.id;
 
@@ -1835,9 +2192,138 @@ function closePhoto() {
     controls.autoRotate = true;
 }
 
-// ============================================
-// UI
-// ============================================
+// ==========================================
+// MUSIC
+// ==========================================
+
+const music = document.getElementById("bgMusic");
+
+const musicBtn = document.getElementById("musicBtn");
+
+music.volume = 0.5;
+
+music.addEventListener("play",()=>{
+
+    musicBtn.textContent = "❚❚ PAUSE MUSIC";
+
+});
+
+music.addEventListener("pause",()=>{
+
+    musicBtn.textContent = "♫ PLAY MUSIC";
+
+});
+
+async function toggleMusic() {
+
+    if(music.paused) {
+
+        try {
+
+            await music.play();
+
+        } catch {
+
+            showNotice("Please upload music.mp3 to GitHub.");
+        }
+
+    } else {
+
+        music.pause();
+    }
+}
+
+// ==========================================
+// OPEN CHRISTMAS GIFT
+// ==========================================
+
+function openGift() {
+
+    if(started) return;
+
+    started = true;
+
+    clock.start();
+
+    previousTime = 0;
+
+    spiralStart = 4.5;
+
+    lastSpiral = 4.5;
+
+    music.play().catch(()=>{
+
+        console.warn("Music unavailable");
+
+    });
+
+    const intro = document.getElementById("intro");
+
+    intro.style.opacity = "0";
+
+    intro.style.pointerEvents = "none";
+
+    setTimeout(()=>{
+
+        intro.style.display = "none";
+
+    },1800);
+}
+
+// ==========================================
+// CINEMATIC SETTINGS
+// ==========================================
+
+function setDuration(value) {
+
+    SPIRAL_DURATION = Number(value);
+
+    document.getElementById("durationValue")
+        .textContent = value;
+
+    startSpiral();
+}
+
+function setPower(value) {
+
+    SPIRAL_POWER = Number(value);
+
+    document.getElementById("powerValue")
+        .textContent = value;
+
+    startSpiral();
+}
+
+function setTurns(value) {
+
+    SPIRAL_TURNS = Number(value);
+
+    document.getElementById("turnsValue")
+        .textContent = value;
+
+    startSpiral();
+}
+
+function setVolume(value) {
+
+    music.volume = Number(value)/100;
+
+    document.getElementById("volumeValue")
+        .textContent = value;
+}
+
+function toggleSettings() {
+
+    const panel = document.getElementById("settings");
+
+    panel.style.display =
+
+        panel.style.display==="block"
+
+        ? "none"
+
+        : "block";
+}
 
 function changeColor(mode) {
 
@@ -1846,6 +2332,10 @@ function changeColor(mode) {
     startSpiral();
 }
 
+// ==========================================
+// HIDE USER INTERFACE
+// ==========================================
+
 let uiHidden = false;
 
 function toggleUI() {
@@ -1853,17 +2343,27 @@ function toggleUI() {
     uiHidden = !uiHidden;
 
     document.getElementById("controls")
-        .style.display = uiHidden ? "none" : "flex";
+        .style.display = uiHidden?"none":"flex";
 
     document.getElementById("heading")
-        .style.display = uiHidden ? "none" : "block";
+        .style.display = uiHidden?"none":"block";
 
     document.getElementById("hint")
-        .style.display = uiHidden ? "none" : "";
+        .style.display = uiHidden?"none":"";
+
+    document.getElementById("musicBtn")
+        .style.display = uiHidden?"none":"block";
+
+    document.getElementById("settings")
+        .style.display = "none";
 
     document.getElementById("toggleUI")
-        .textContent = uiHidden ? "SHOW UI" : "HIDE UI";
+        .textContent = uiHidden?"SHOW UI":"HIDE UI";
 }
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
 
 let noticeTimer;
 
@@ -1877,52 +2377,55 @@ function showNotice(message) {
 
     clearTimeout(noticeTimer);
 
-    noticeTimer = setTimeout(() => {
+    noticeTimer = setTimeout(()=>{
 
         notice.style.display = "none";
 
-    }, 3000);
+    },3000);
 }
 
-document.addEventListener("keydown", function(e) {
+document.addEventListener("keydown",function(e){
 
-    if (e.key === "Escape") {
+    if(e.key==="Escape") {
 
         closePhoto();
 
         closeManager();
+
+        document.getElementById("settings")
+            .style.display = "none";
     }
 });
 
-// ============================================
+// ==========================================
 // RESTORE SAVED PHOTOS
-// ============================================
+// ==========================================
 
 async function restorePhotos() {
 
     const hidden = getHiddenPhotos();
 
-    for (const url of savedPhotos) {
+    for(const url of savedPhotos) {
 
-        if (hidden.includes(url)) continue;
+        if(hidden.includes(url)) continue;
 
         try {
 
             await addPhoto({
 
-                id: "permanent-" + url,
+                id:"permanent-"+url,
 
                 url,
 
-                name: url.split("/").pop(),
+                name:url.split("/").pop(),
 
-                permanent: true
+                permanent:true
 
             });
 
         } catch {
 
-            console.warn("Missing photo:", url);
+            console.warn("Missing photo:",url);
         }
     }
 
@@ -1932,7 +2435,7 @@ async function restorePhotos() {
 
         const records = await loadDatabasePhotos();
 
-        for (const record of records) {
+        for(const record of records) {
 
             try {
 
@@ -1952,9 +2455,9 @@ async function restorePhotos() {
 
 restorePhotos();
 
-// ============================================
-// ANIMATION
-// ============================================
+// ==========================================
+// MAIN ANIMATION
+// ==========================================
 
 const cameraWorld = new THREE.Vector3();
 
@@ -1964,17 +2467,31 @@ function animate() {
 
     requestAnimationFrame(animate);
 
+    if(!started) return;
+
     const time = clock.getElapsedTime();
 
     const delta = Math.min(
-        time - previousTime, 0.05
+
+        time-previousTime,0.05
+
     );
 
     previousTime = time;
 
     uniforms.uTime.value = time;
 
-    if (time - lastSpiral > SPIRAL_REPEAT) {
+    const repeatTime =
+
+        SPIRAL_DURATION
+
+        +SPIRAL_HOLD
+
+        +SPIRAL_FADE
+
+        +3;
+
+    if(time-lastSpiral>repeatTime) {
 
         spiralStart = time;
 
@@ -1983,17 +2500,19 @@ function animate() {
 
     updateSpiral(time);
 
-    circle.rotation.y = time * 0.045;
+    circle.rotation.y = time*0.045;
 
-    star.rotation.y = time * 0.35;
+    star.rotation.y = time*0.35;
 
-    star.visible = time > 3.5;
+    star.visible = time>3.5;
 
-    for (let i = 1; i < snowPositions.length; i += 3) {
+    photoGroup.visible = time>4.0;
 
-        snowPositions[i] -= delta * 0.4;
+    for(let i=1;i<snowPositions.length;i+=3) {
 
-        if (snowPositions[i] < 0) {
+        snowPositions[i] -= delta*0.4;
+
+        if(snowPositions[i]<0) {
 
             snowPositions[i] = 25;
         }
@@ -2005,23 +2524,24 @@ function animate() {
 
     camera.getWorldPosition(cameraWorld);
 
-    photos.forEach(photo => {
+    photos.forEach(photo=>{
 
         photo.frame.lookAt(cameraWorld);
+
     });
 
-    renderer.render(scene, camera);
+    renderer.render(scene,camera);
 }
 
 animate();
 
-window.addEventListener("resize", function() {
+window.addEventListener("resize",function(){
 
-    camera.aspect = innerWidth / innerHeight;
+    camera.aspect = innerWidth/innerHeight;
 
     camera.updateProjectionMatrix();
 
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(innerWidth,innerHeight);
 });
 
 </script>
