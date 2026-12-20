@@ -290,6 +290,7 @@ button:hover, .upload:hover {
 }
 
 </style>
+<meta name="theme-color" content="#020403">
 </head>
 
 <body>
@@ -341,117 +342,54 @@ button:hover, .upload:hover {
 
 <!-- CONTROLS -->
 
-<div id="controls">
-
-    <button onclick="changeColor(0)">FOREST</button>
-
-    <button onclick="changeColor(1)">GOLD</button>
-
-    <button onclick="changeColor(2)">ICE</button>
-
-    <button onclick="changeColor(3)">RED</button>
-
-    <button onclick="changeColor(4)">PURPLE</button>
-
-    <button onclick="changeColor(5)">RAINBOW</button>
-
-    <button onclick="changeColor(6)">AUTO COLOR</button>
-
-    <button onclick="startSpiral()">
-        RAINBOW SPIRAL
-    </button>
-
-    <label class="upload">
-        + ADD PHOTOS
-        <input id="fileInput"
-               type="file"
-               accept="image/*"
-               multiple>
-    </label>
-
-    <button onclick="openManager()">
-        MANAGE PHOTOS
-    </button>
-
-    <button onclick="toggleSettings()">
-        SETTINGS
-    </button>
-
-    <button onclick="resetCamera()">
-        RESET VIEW
-    </button>
-
-</div>
-
-<!-- SETTINGS PANEL -->
-
-<div id="settings">
-
-    <h3>Cinematic Settings</h3>
-
-    <label for="layerDepth">Độ nổi của tán · <output id="layerValue">100%</output></label>
-    <input type="range" id="layerDepth" min="0" max="120" step="5" value="100"
-           oninput="setTreeLight('uLayers','layerValue',this.value)">
-    <label for="castShade">Độ đậm bóng đổ · <output id="shadeValue">80%</output></label>
-    <input type="range" id="castShade" min="0" max="100" step="5" value="80"
-           oninput="setTreeLight('uShade','shadeValue',this.value)">
-
-    <label>
-        Spiral duration:
-        <span id="durationValue">9</span>s
-    </label>
-
-    <input type="range"
-           min="3"
-           max="25"
-           step="0.5"
-           value="9"
-           oninput="setDuration(this.value)">
-
-    <label>
-        Acceleration:
-        <span id="powerValue">3.6</span>
-    </label>
-
-    <input type="range"
-           min="1"
-           max="5"
-           step="0.1"
-           value="3.6"
-           oninput="setPower(this.value)">
-
-    <label>
-        Spiral turns:
-        <span id="turnsValue">8</span>
-    </label>
-
-    <input type="range"
-           min="3"
-           max="15"
-           step="1"
-           value="8"
-           oninput="setTurns(this.value)">
-
-    <label>
-        Music volume:
-        <span id="volumeValue">50</span>%
-    </label>
-
-    <input type="range"
-           min="0"
-           max="100"
-           value="50"
-           oninput="setVolume(this.value)">
-
-    <button onclick="startSpiral()">
-        REPLAY SPIRAL
-    </button>
-
-    <button onclick="toggleSettings()">
-        CLOSE
-    </button>
-
-</div>
+<nav id="controls" aria-label="Tree controls">
+  <button id="paletteBtn" data-pop="palette" aria-expanded="false" aria-controls="palette"><i class="wheel"></i>Color</button>
+  <button id="photosBtn" data-pop="photoMenu" aria-expanded="false" aria-controls="photoMenu"><span aria-hidden="true">＋</span> Add Photos</button>
+  <button id="customBtn" data-pop="settings" aria-controls="settings" aria-expanded="false"><span aria-hidden="true">✧</span> Custom Christmas Tree</button>
+  <button id="designBtn" aria-controls="sylPanel" aria-expanded="false"><img id="pocketBunny" alt="" src="data:image/png;base64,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">Design your Christmas Tree with Sylvanian</button>
+  <button id="shapeBtn" aria-live="polite" lang="vi">iuu húi ♡</button>
+</nav>
+<aside id="palette" class="mini" hidden aria-label="Color">
+  <div class="miniTitle"><h3>Color</h3><button class="popX" aria-label="Close">×</button></div>
+  <div id="swatches">
+    <button data-mode="0" aria-pressed="true"><i style="--paint:#5dab77"></i>Forest</button>
+    <button data-mode="1"><i style="--paint:#f2c977"></i>Gold</button>
+    <button data-mode="2"><i style="--paint:#a1deff"></i>Ice</button>
+    <button data-mode="3"><i style="--paint:#d35450"></i>Red</button>
+    <button data-mode="4"><i style="--paint:#b999f7"></i>Purple</button>
+    <button data-mode="5"><i class="wheel"></i>Rainbow</button>
+    <button data-mode="6"><i class="wheel"></i>Auto color</button>
+  </div>
+</aside>
+<aside id="photoMenu" class="mini" hidden aria-label="Add photos">
+  <div class="miniTitle"><h3>Photos</h3><button class="popX" aria-label="Close">×</button></div>
+  <button id="pickPhotos">＋ Add photos</button>
+  <button id="organise">Manage photos</button>
+</aside>
+<input id="fileInput" type="file" accept="image/*" multiple>
+<section id="settings" class="mini" hidden aria-label="Custom Christmas Tree">
+  <div class="miniTitle"><h3>Custom Christmas Tree</h3><button class="popX" aria-label="Close">×</button></div>
+  <div class="lineTitle">Snow &amp; stars</div>
+  <div class="sliderPair">
+    <div><label for="sky-flakes">Lượng tuyết <output id="out-flakes"></output></label><input type="range" id="sky-flakes" min="0" max="2000" step="10"></div>
+    <div><label for="sky-fall">Tốc độ tuyết <output id="out-fall"></output></label><input type="range" id="sky-fall" min="0" max="200" step="5"></div>
+    <div><label for="sky-stars">Số sao <output id="out-stars"></output></label><input type="range" id="sky-stars" min="0" max="125"></div>
+    <div><label for="sky-drift">Tốc độ sao <output id="out-drift"></output></label><input type="range" id="sky-drift" min="0" max="200" step="5"></div>
+  </div>
+  <div class="lineTitle">Tree &amp; shadows</div>
+  <div class="sliderPair">
+    <div><label for="layerDepth">Độ nổi của tán <output id="layerValue">100%</output></label><input type="range" id="layerDepth" min="0" max="120" step="5" value="100" oninput="setTreeLight('uLayers','layerValue',this.value)"></div>
+    <div><label for="castShade">Bóng đổ <output id="shadeValue">80%</output></label><input type="range" id="castShade" min="0" max="100" step="5" value="80" oninput="setTreeLight('uShade','shadeValue',this.value)"></div>
+  </div>
+  <div class="lineTitle">Silver spiral &amp; music</div>
+  <div class="sliderPair">
+    <div><label for="duration">Thời lượng <span><output id="durationValue">9</output>s</span></label><input type="range" id="duration" min="3" max="25" step=".5" value="9" oninput="setDuration(this.value)"></div>
+    <div><label for="power">Gia tốc <output id="powerValue">3.6</output></label><input id="power" type="range" min="1" max="5" step=".1" value="3.6" oninput="setPower(this.value)"></div>
+    <div><label for="turns">Số vòng <output id="turnsValue">8</output></label><input type="range" id="turns" min="3" max="15" value="8" oninput="setTurns(this.value)"></div>
+    <div><label for="volume">Âm lượng <span><output id="volumeValue">50</output>%</span></label><input type="range" id="volume" min="0" max="100" value="50" oninput="setVolume(this.value)"></div>
+  </div>
+  <div class="actions"><button onclick="startSpiral()">↻ Replay spiral</button><button onclick="resetCamera()">Reset view</button></div>
+</section>
 
 <!-- PHOTO VIEWER -->
 
@@ -946,7 +884,7 @@ shadowTex.generateMipmaps=false;
 shadowTex.needsUpdate=true;
 const floorMaterial=new THREE.ShaderMaterial({
     uniforms:{
-        uShadow:{value:shadowTex},uShade:uniforms.uShade,
+        uShadow:{value:shadowTex},uShade:uniforms.uShade,uSince:{value:-5},
         uTime:uniforms.uTime,uTree:uniforms.uTree
     },
     transparent:true,depthWrite:false,
@@ -959,14 +897,15 @@ const floorMaterial=new THREE.ShaderMaterial({
     `,
     fragmentShader:`
         uniform sampler2D uShadow;
-        uniform float uShade,uTime,uTree;
+        uniform float uShade,uTime,uTree,uSince;
         varying vec2 vUv;
         void main(){
             vec2 p=(vUv-.5)*16.;
             float r=length(p);
-            vec2 shadows=texture2D(uShadow,vUv).rg;
+            vec3 shadows=texture2D(uShadow,vUv).rgb;
+            shadows.g*=smoothstep(.23,.73,uSince-shadows.b*2.);
             float pool=1.-smoothstep(3.8,6.55,r);
-            float glow=exp(-3.6*abs(r-4.72));
+            float glow=0.;
             float occlude=1.-smoothstep(.9,3.75,r);
             vec3 floorColor=vec3(.12,.165,.139)*(.96-.043*p.x+.023*p.y);
             floorColor*=(1.-uShade*.86*shadows.r)*(1.-uShade*.99*shadows.g);
@@ -986,7 +925,7 @@ shadowFloor.renderOrder=-4;
 scene.add(shadowFloor);
 
 // Stamp a soft contact shadow per parcel into the spare green channel.
-function groundGift(x,z,size){
+function groundGift(x,z,size,delay){
     const {W,span,texels}=firShadow;
     const sx=x-.44*size*lightX/lightY,sz=z-.44*size*lightZ/lightY;
     for(let j=0;j<W;j++)for(let i=0;i<W;i++){
@@ -996,7 +935,10 @@ function groundGift(x,z,size){
         const cross=(dx*lightZ-dz*lightX)/Math.hypot(lightX,lightZ);
         const v=Math.exp(-1.73*along*along-3.21*cross*cross);
         const at=4*(i+W*j)+1;
-        texels[at]=Math.max(texels[at],Math.round(255*v));
+        if(255*v>texels[at]){
+            texels[at]=Math.round(255*v);
+            texels[at+1]=Math.round(255*delay/2);
+        }
     }
 }
 
@@ -1007,343 +949,230 @@ scene.add(keyLight);
 scene.add(new THREE.HemisphereLight(0xfff4de,0x849f96,.59));
 
 // ==========================================
-// CINEMATIC RAINBOW SPIRAL
-// ==========================================
+// Gold embroidery, parcels and silver thread. One buffer per effect, never a line or solid box.
+const flurryRandom=firRandom(158441);
+const weather={flakes:530,stars:28,fall:1,drift:1};
+try{
+ const saved=JSON.parse(localStorage.getItem("han.winter.14")||'{}');
+ for(const k in weather)if(Number.isFinite(saved[k]))weather[k]=saved[k];
+}catch{}
+const winter={
+ uTime:uniforms.uTime, uDpr:uniforms.uPixelRatio,
+ uW:{value:innerWidth},uH:{value:innerHeight},uSince:{value:-5},
+ uProgress:{value:0},uFade:{value:0},uTurns:{value:SPIRAL_TURNS},
+ uSnowClock:{value:0},uStarClock:{value:0}
+};
+let finishedAt=4.45;
+function pixelCloud(parent,points,details,vertex,fragment,blend=false){
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+ g.setAttribute('aData',new THREE.Float32BufferAttribute(details,3));
+ const mat=new THREE.ShaderMaterial({
+  uniforms:winter,vertexShader:vertex,fragmentShader:fragment,
+  transparent:blend,depthWrite:!blend,depthTest:true,
+  blending:blend?THREE.AdditiveBlending:THREE.NormalBlending
+ });
+ const obj=new THREE.Points(g,mat);
+ obj.frustumCulled=false;
+ parent.add(obj);return obj;
+}
+const lightVertex=`
+ attribute vec3 aData;
+ uniform float uTime,uDpr,uSince,uW,uH;
+ varying vec3 vColor;
+ varying float vFlare;
+`;
+const solidPixel=`
+ varying vec3 vColor;
+ void main(){gl_FragColor=vec4(vColor,1.);}
+`;
+const lightPixel=`
+ varying vec3 vColor;
+ varying float vFlare;
+ void main(){
+  vec2 q=abs(gl_PointCoord-.5)*2.;
+  float d=length(q);
+  float ray=exp(-min(q.x,q.y)*17.)*pow(max(0.,1.-d),1.25);
+  float strength=mix(1.,min(1.,exp(-d*d*66.)+ray*1.44+.12*exp(-5.*d)),vFlare);
+  gl_FragColor=vec4(vColor,strength);
+ }
+`;
 
-const spiralPositions =
-
-    new Float32Array(SPIRAL_COUNT*3);
-
-const spiralColors =
-
-    new Float32Array(SPIRAL_COUNT*3);
-
-const spiralGeometry =
-
-    new THREE.BufferGeometry();
-
-spiralGeometry.setAttribute(
-
-    "position",
-
-    new THREE.BufferAttribute(spiralPositions,3)
-
-);
-
-spiralGeometry.setAttribute(
-
-    "color",
-
-    new THREE.BufferAttribute(spiralColors,3)
-
-);
-
-spiralGeometry.setDrawRange(0,0);
-
-const spiralMaterial = new THREE.PointsMaterial({
-
-    size:0.026,
-
-    vertexColors:true,
-
-    transparent:true,
-
-    opacity:0.95,
-
-    depthWrite:false,
-
-    blending:THREE.AdditiveBlending
-
-});
-
-const spiral = new THREE.Points(
-
-    spiralGeometry,
-
-    spiralMaterial
-
-);
-
-spiral.frustumCulled = false;
-
-tree.add(spiral);
-
-const spiralColor = new THREE.Color();
-
-function startSpiral() {
-
-    if(!started) return;
-
-    spiralStart = clock.getElapsedTime();
-
-    lastSpiral = spiralStart;
+// The helix is parameterised along its length. A moving specular stripe follows
+// the eye direction, with sparse star points only on the polished highlights.
+const silverVert=lightVertex+`
+ uniform float uProgress,uFade,uTurns;
+ const float TAU=6.283185307;
+ void main(){
+  float t=position.x, b=position.y, seed=position.z;
+  float a=t*TAU*uTurns+uTime*.12;
+  vec2 outDir=vec2(cos(a),sin(a));
+  float web=sin(t*TAU*19.+uTime)*.024;
+  float r=3.65*pow(t,.85)+.189+b*.055+web;
+  vec3 p=vec3(outDir.x*r,9.74-9.03*t+.067*aData.x+.025*b,outDir.y*r);
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*mv;
+  vec2 eye=vec2(modelViewMatrix[0].z,modelViewMatrix[2].z);
+  float depth=clamp(dot(outDir,eye)*.5+.5,0.,1.);
+  float gloss=.5+.5*cos(3.*a-1.43*uTime+1.17*b+.51*aData.x);
+  float sun=.5+.5*dot(outDir,vec2(-.78,.626));
+  float light=.138+.292*depth+.11*sun+.535*pow(gloss,3.);
+  float glint=pow(max(0.,sin(uTime*(2.65+seed*1.7)+seed*932.)),17.);
+  float lead=exp(-pow(abs(uProgress-t)*54.,2.));
+  float blink=(.075+.925*glint)*smoothstep(.51,.99,light);
+  float sparkle=step(.958,aData.y);
+  float size=mix(.78,1.35,aData.z);
+  float spec=clamp(light+.36*lead+.42*blink,0.,1.);
+  vec3 c=mix(vec3(.26,.291,.347),vec3(1.,.997,.984),spec);
+  float taper=.086+.722*pow(t,.72);
+  vColor=c*(.28+.51*spec+.087*seed+.27*blink)*taper*uFade;
+  vFlare=sparkle;
+  if(sparkle>.5){
+    vColor=vec3(.92,.968,1.)*(blink*1.35+lead*.75)*uFade;
+    size=5.+19.*blink+lead*7.;
+  }
+  gl_PointSize=clamp(size*19./max(1.,-mv.z),.77,29.)*uDpr;
+ }
+`;
+const spiral=(()=>{
+ const a=[],b=[],rand=firRandom(22134);
+ for(let i=0;i<SPIRAL_COUNT;i++){
+  const u=rand()*Math.PI*2,d=Math.sqrt(rand());
+  a.push(i/(SPIRAL_COUNT-1),Math.cos(u)*d,rand());
+  b.push(Math.sin(u)*d,rand(),rand());
+ }
+ return pixelCloud(tree,a,b,silverVert,lightPixel,true);
+})();
+function startSpiral(){
+ if(!started)return;
+ spiralStart=lastSpiral=clock.getElapsedTime();
+}
+function updateSpiral(time){
+ const elapsed=time-spiralStart;
+ const duration=SPIRAL_DURATION+SPIRAL_HOLD+SPIRAL_FADE;
+ spiral.visible=elapsed>=0&&elapsed<duration;
+ if(!spiral.visible)return;
+ const p=Math.pow(Math.min(1,elapsed/SPIRAL_DURATION),SPIRAL_POWER);
+ winter.uProgress.value=p;winter.uTurns.value=SPIRAL_TURNS;
+ winter.uFade.value=.95*Math.min(1,(duration-elapsed)/SPIRAL_FADE);
+ spiral.geometry.setDrawRange(0,Math.floor(SPIRAL_COUNT*p));
 }
 
-function updateSpiral(time) {
+// Discrete points for each gold orbit, diamond and hand-set letter on the floor.
+const circle=(()=>{
+ const pts=[],attr=[],rng=firRandom(266923);
+ function pt(r,a,kind,weight=1){
+   const j=(rng()-.5)*.019;r+=j;
+   pts.push(r*Math.cos(a),.038+rng()*.017,r*Math.sin(a));attr.push(rng(),kind,weight);
+ }
+ for(const [radius,n,k] of [[3.79,970,.62],[3.95,500,.85],[4.24,590,.7],[4.83,760,.68],[5.04,1080,.83],[5.29,520,.7]]){
+    for(let j=0;j<n;j++)pt(radius,j/n*Math.PI*2,0,k*(.6+rng()*.62));
+ }
+ for(let j=0;j<32;j++){
+   const a=j*Math.PI/16;
+   for(let i=0;i<60;i++){
+     const u=i/60*Math.PI*2;
+     pt(4.538+.166*Math.cos(u),a+.018*Math.sin(u)*Math.abs(Math.sin(u)),1,.8);
+   }
+   pt(4.54,a,2,1);
+ }
+ const alphabet={A:'25575',M:'57755',O:'25552',R:'65565',E:'74647',N:'55775',L:'44447'};
+ const love="AMORE NOEL";
+ for(let copy=0;copy<3;copy++)for(let j=0;j<love.length;j++){
+   const glyph=alphabet[love[j]];if(!glyph)continue;
+   const theta=(copy*10+j+1)*Math.PI/15;
+   for(let y=0;y<5;y++)for(let x=0;x<3;x++)
+     if(+glyph[y]&(4>>x))pt(4.538+(y-2)*.049,theta-(x-1)*.013,1,.92);
+ }
+ for(let i=0;i<1130;i++)pt(3.73+rng()*1.63,rng()*Math.PI*2,0,rng()*.4);
+ return pixelCloud(scene,pts,attr,lightVertex+`
+ void main(){
+  vec4 mv=modelViewMatrix*vec4(position,1.);
+  gl_Position=projectionMatrix*mv;
+  float light=.5+.5*sin(aData.x*151.+uTime*1.7);
+  float peak=pow(light,8.);
+  float arrival=smoothstep(-2.2,-.2,uSince);
+  float pulse=.7+.28*sin(atan(position.z,position.x)*3.+uTime);
+  float b=(.5+.35*light+.35*peak)*aData.z*arrival*(pulse+.22);
+  vColor=vec3(1.,.79,.43)*b*.63;
+  vFlare=step(1.5,aData.y);
+  float sz=mix(.79+.52*aData.z,5.+11.*peak,vFlare);
+  gl_PointSize=clamp(sz*19./max(1.,-mv.z),.78,20.)*uDpr;
+ }`,lightPixel,true);
+})();
+
+// Nine point-cloud boxes with distinct fabric, lid, ribbon, knot and two bow loops.
+// Delays are per parcel rather than per particle, so the entire present lands together.
+const parcelLayout=[];
+const parcels=(()=>{
+ const xyz=[],rgb=[],rand=firRandom(42019);
+ const cloth=[[.69,.095,.14],[.045,.38,.31],[.865,.575,.295],[.5,.038,.104]];
+ const bow=[[1.,.785,.45],[.99,.84,.56],[.97,.93,.82],[1.,.731,.40]];
+ const order=[1,6,3,8,0,5,2,7,4];
+ for(let j=0;j<9;j++){
+   const n=order[j],a=n*Math.PI*2/9+.06;
+   const s=[.61,.78,.65,.73,.53,.69,.79,.57,.68][n];
+   const r=3.29+(n%3-1)*.145,ang=.61*a+.48,delay=j*.158+.08;
+   const x=Math.cos(a)*r,z=Math.sin(a)*r;
+   parcelLayout.push({x,z,s,delay});
+   groundGift(x,z,s,delay);
+   const c=cloth[n%4],t=bow[n%4],ca=Math.cos(ang),sa=Math.sin(ang);
+   function pixel(px,py,pz,tone,light,trim=0){
+     // Store the index in the integer part of Y using fixed non-overlapping bands.
+     xyz.push(x+(px*ca+pz*sa)*s,4*j+(py+.5)*s+.003,z+(pz*ca-px*sa)*s);
+     const f=light*(.55+rand()*.59)*(rand()<.055?1.42:1);
+     rgb.push(tone[0]*f,tone[1]*f,tone[2]*f+(trim ? .025 : 0));
+   }
+   for(let axis=0;axis<3;axis++)for(const side of [-1,1]){
+     const nx=axis===0?side*ca:axis===2?side*sa:0;
+     const nz=axis===0?-side*sa:axis===2?side*ca:0;
+     const ny=axis===1?side:0;
+     const light=.56+.61*Math.max(0,nx*lightX+ny*lightY+nz*lightZ)+.13*ny;
+     const steps=Math.round(46*s);
+     for(let k=0;k<steps;k++)for(let l=0;l<steps;l++){
+       const u=(k+.1+rand()*.8)/steps-.5,v=(l+.1+rand()*.8)/steps-.5;
+       const p=[0,0,0];p[axis]=.5*side;p[(axis+1)%3]=u;p[(axis+2)%3]=v;
+       const band=axis===1?Math.min(Math.abs(u),Math.abs(v))<.072:Math.abs(p[axis===0?2:0])<.078;
+       const lid=p[1]>.34;let intensity=light*(lid?1.18:1);
+       if(p[1]>.292&&p[1]<.345&&!band)intensity*=.44;
+       if(lid&&axis!==1)p[axis]*=1.044;
+       if(band&&!(axis===1&&side<0))p[axis]*=1.024;
+       pixel(...p,band?t:c,intensity,band);
+     }
+   }
+   for(const sign of [-1,1])for(let i=0;i<440;i++){
+     const u=rand()*Math.PI*2;
+     const h=1-Math.cos(u),w=(rand()-.5)*.116;
+     pixel(sign*(h*.113+Math.sin(u)*.039),.55+h*.061+.086*Math.sin(u),w+.041*Math.sin(u),t,.99+.26*Math.cos(u),1);
+   }
+   for(let i=0;i<177;i++)pixel((rand()-.5)*.13,.57+rand()*.099,(rand()-.5)*.13,t,1.21,1);
+ }
+ return pixelCloud(tree,xyz,rgb,lightVertex+`
+ void main(){
+   float id=floor(position.y*.25);
+   vec3 p=vec3(position.x,mod(position.y,4.),position.z);
+   float t=uSince-.08-id*.158;
+   float flight=.706+.043*mod(id,3.);
+   float q=clamp(t/flight,0.,1.);
+   float rem=max(0.,t-flight);
+   float f1=clamp(rem/.294,0.,1.);
+   float f2=clamp((rem-.294)/.152,0.,1.);
+   float bounce=.135*4.*f1*(1.-f1)+.035*4.*f2*(1.-f2);
+   float spoke=floor((atan(p.z,p.x)-.06)*1.43239449+.5)*.6981317+.06;
+   vec2 dir=vec2(cos(spoke),sin(spoke));
+   p.xz-=dir*1.01*pow(max(0.,1.-q),3.65);
+   p.y+=(1.-q*q)*(1.67+.21*mod(id,3.))+bounce;
+   vec4 mv=modelViewMatrix*vec4(p,1.);
+   gl_Position=projectionMatrix*mv;
+   if(t<0.)gl_Position=vec4(3.,3.,3.,1.);
+   float s=fract(sin(dot(position,vec3(12.4,7.32,19.5)))*527.12);
+   float twinkle=pow(max(0.,cos(s*432.+uTime*2.)),22.);
+   vColor=aData*(.84+.16*q+twinkle*.33)+vec3(.25,.21,.16)*step(.975,s)*twinkle;
+   vFlare=0.;
+   gl_PointSize=clamp((.69+s*.71)*19./max(1.,-mv.z),.76,3.)*uDpr;
+ }`,solidPixel);
+})();
 
-    const elapsed = time-spiralStart;
-
-    const totalDuration =
-
-        SPIRAL_DURATION+SPIRAL_HOLD+SPIRAL_FADE;
-
-    if(elapsed<0 || elapsed>totalDuration) {
-
-        spiral.visible = false;
-
-        return;
-    }
-
-    spiral.visible = true;
-
-    // Cinematic acceleration.
-
-    const rawProgress = Math.max(
-
-        0,
-
-        Math.min(elapsed/SPIRAL_DURATION,1)
-
-    );
-
-    const progress = Math.pow(
-
-        rawProgress,
-
-        SPIRAL_POWER
-
-    );
-
-    const visibleCount = Math.floor(
-
-        SPIRAL_COUNT*progress
-
-    );
-
-    spiralGeometry.setDrawRange(
-
-        0,
-
-        visibleCount
-
-    );
-
-    // Hold, then slowly fade.
-
-    spiralMaterial.opacity =
-
-        elapsed<SPIRAL_DURATION+SPIRAL_HOLD
-
-        ? 0.95
-
-        : 0.95*Math.max(
-
-            0,
-
-            (totalDuration-elapsed)/SPIRAL_FADE
-
-        );
-
-    for(let i=0;i<visibleCount;i++) {
-
-        const p = i/(SPIRAL_COUNT-1);
-
-        const h = 9.8-p*9.2;
-
-        const angle =
-
-            p*Math.PI*2*SPIRAL_TURNS
-
-            +time*0.12;
-
-        const radius =
-
-            WIDTH*Math.pow(p,0.85)+0.17;
-
-        const spread =
-
-            Math.sin(i*17.31)*0.065;
-
-        spiralPositions[i*3] =
-
-            Math.cos(angle)*(radius+spread);
-
-        spiralPositions[i*3+1] =
-
-            h+Math.cos(i*12.7)*0.055;
-
-        spiralPositions[i*3+2] =
-
-            Math.sin(angle)*(radius+spread);
-
-        const head = Math.exp(
-
-            -Math.pow((progress-p)/0.025,2)
-
-        );
-
-        spiralColor.setHSL(
-
-            (p*3.5-time*0.12+100)%1,
-
-            0.92,
-
-            0.5+head*0.3
-
-        );
-
-        spiralColors[i*3] = spiralColor.r;
-
-        spiralColors[i*3+1] = spiralColor.g;
-
-        spiralColors[i*3+2] = spiralColor.b;
-    }
-
-    spiralGeometry.attributes.position.needsUpdate = true;
-
-    spiralGeometry.attributes.color.needsUpdate = true;
-}
-
-// ==========================================
-// GOLDEN MAGIC CIRCLE
-// ==========================================
-
-const circle = new THREE.Group();
-
-scene.add(circle);
-
-const goldMaterial = new THREE.LineBasicMaterial({
-
-    color:0xc6a15b,
-
-    transparent:true,
-
-    opacity:0.65
-
-});
-
-function makeCircle(radius) {
-
-    const points = [];
-
-    for(let i=0;i<=360;i++) {
-
-        const a = i/360*Math.PI*2;
-
-        points.push(new THREE.Vector3(
-
-            Math.cos(a)*radius,
-
-            0.03,
-
-            Math.sin(a)*radius
-
-        ));
-    }
-
-    circle.add(new THREE.Line(
-
-        new THREE.BufferGeometry()
-            .setFromPoints(points),
-
-        goldMaterial
-
-    ));
-}
-
-[3.8,3.95,4.25,4.8,5.0,5.3]
-    .forEach(makeCircle);
-
-for(let i=0;i<24;i++) {
-
-    const a = i/24*Math.PI*2;
-
-    const points = [
-
-        new THREE.Vector3(
-            Math.cos(a)*4.25,
-            0.04,
-            Math.sin(a)*4.25
-        ),
-
-        new THREE.Vector3(
-            Math.cos(a+0.13)*4.8,
-            0.04,
-            Math.sin(a+0.13)*4.8
-        ),
-
-        new THREE.Vector3(
-            Math.cos(a+0.26)*4.25,
-            0.04,
-            Math.sin(a+0.26)*4.25
-        )
-
-    ];
-
-    circle.add(new THREE.Line(
-
-        new THREE.BufferGeometry()
-            .setFromPoints(points),
-
-        goldMaterial
-
-    ));
-}
-
-const runeCanvas = document.createElement("canvas");
-
-runeCanvas.width = runeCanvas.height = 1024;
-
-const ctx = runeCanvas.getContext("2d");
-
-ctx.translate(512,512);
-
-ctx.fillStyle = "#c6a15b";
-
-ctx.font = "25px Georgia";
-
-ctx.textAlign = "center";
-
-const runes =
-
-    "✧ A ✦ M ✧ O ✦ R ✧ E ✦ N ✧ O ✦ E ✧ L ".repeat(3);
-
-for(let i=0;i<runes.length;i++) {
-
-    ctx.save();
-
-    ctx.rotate(i/runes.length*Math.PI*2);
-
-    ctx.fillText(runes[i],0,-445);
-
-    ctx.restore();
-}
-
-const runePlane = new THREE.Mesh(
-
-    new THREE.PlaneGeometry(10.6,10.6),
-
-    new THREE.MeshBasicMaterial({
-
-        map:new THREE.CanvasTexture(runeCanvas),
-
-        transparent:true,
-
-        depthWrite:false,
-
-        side:THREE.DoubleSide
-
-    })
-
-);
-
-runePlane.rotation.x = -Math.PI/2;
-
-runePlane.position.y = 0.05;
-
-circle.add(runePlane);
-
-// ==========================================
 // GOLDEN PIXEL STAR
 // ==========================================
 
@@ -1426,139 +1255,76 @@ star.position.y = 10;
 tree.add(star);
 
 // ==========================================
-// STARDUST
-// ==========================================
-
-const SNOW_COUNT = 10000;
-
-const snowPositions =
-
-    new Float32Array(SNOW_COUNT*3);
-
-for(let i=0;i<SNOW_COUNT;i++) {
-
-    snowPositions[i*3] =
-
-        (Math.random()-.5)*48;
-
-    snowPositions[i*3+1] =
-
-        Math.random()*25;
-
-    snowPositions[i*3+2] =
-
-        (Math.random()-.5)*48;
+// Screen-space snow remains visible when the user zooms or rotates the camera.
+// The two clocks are continuous when changing the speed slider, including pause.
+const windVertex=lightVertex+`
+ uniform float uSnowClock,uStarClock;
+ varying float vSeed;
+ varying float vStar;
+ void main(){
+   float sz=position.z,seed=aData.x;
+   vSeed=seed;vStar=aData.y;
+   float clock=mix(uSnowClock,uStarClock,vStar);
+   float speed=mix(17.+sz*45.,6.+sz*15.,vStar);
+   float y=mod(position.y*(uH+60.)+clock*speed,uH+60.)-30.;
+   float x=position.x*uW+sin(clock*(.31+seed*.36)+seed*51.)*(12.+26.*sz)+sin(clock*.18)*22.;
+   x=mod(x+25.,uW+50.)-25.;
+   y+=vStar*9.*sin(clock*.79+seed*92.);
+   gl_Position=vec4(x*2./uW-1.,1.-2.*y/uH,mix(.9998,.991,step(.965,seed)),1.);
+   float pulse=.5+.5*sin(clock*(1.31+seed)+seed*93.);
+   float amount=mix(.22+.63*sz,.38+.61*pulse,vStar);
+   vColor=mix(vec3(.83,.916,1.),mix(vec3(1.,.696,.35),vec3(1.,.964,.772),aData.z),vStar)*amount;
+   vFlare=0.;
+   gl_PointSize=mix(1.+sz*sz*3.56,8.+(sz*10.+3.*pulse),vStar)*uDpr;
+ }`;
+const windFragment=`
+ varying vec3 vColor;
+ varying float vSeed,vStar;
+ uniform float uStarClock;
+ void main(){
+   vec2 q=gl_PointCoord*2.-1.;
+   float r=length(q);
+   float alpha;
+   if(vStar<.5){
+     alpha=(1.-smoothstep(.35,1.,r))*.87;
+   }else{
+     float a=atan(q.y,q.x+.0001)+.39*sin(uStarClock*.74+vSeed*43.);
+     float rays=.5+.5*cos(4.*a);
+     float edge=.184+.691*pow(rays,5.);
+     if(vSeed>.68)edge=.49+.196*cos(5.*(a+1.57));
+     alpha=1.-smoothstep(edge-.07,edge+.05,r);
+     alpha=min(1.,alpha+.195*exp(-4.*r*r));
+   }
+   gl_FragColor=vec4(vColor,alpha);
+ }`;
+function weatherSystem(count,isStar){
+ const xyz=[],data=[];
+ for(let i=0;i<count;i++){
+  xyz.push(flurryRandom(),flurryRandom(),flurryRandom());
+  data.push(flurryRandom(),isStar,flurryRandom());
+ }
+ const cloud=pixelCloud(scene,xyz,data,windVertex,windFragment,true);
+ cloud.renderOrder=6+isStar;return cloud;
 }
-
-const snowGeometry = new THREE.BufferGeometry();
-
-snowGeometry.setAttribute(
-
-    "position",
-
-    new THREE.BufferAttribute(snowPositions,3)
-
-);
-
-const snow = new THREE.Points(
-
-    snowGeometry,
-
-    new THREE.PointsMaterial({
-
-        color:0xb7b6a0,
-
-        size:0.018,
-
-        transparent:true,
-
-        opacity:0.45
-
-    })
-
-);
-
-scene.add(snow);
-
-// ==========================================
-// GIFT BOXES
-// ==========================================
-
-for(let i=0;i<9;i++) {
-
-    const gift = new THREE.Group();
-
-    const s = 0.35+Math.random()*0.4;
-
-    const giftColor = [
-
-        0x681b24,
-
-        0x284331,
-
-        0x9c783b
-
-    ][i%3];
-
-    gift.add(new THREE.Mesh(
-
-        new THREE.BoxGeometry(s,s,s),
-
-        new THREE.MeshLambertMaterial({
-
-            color:giftColor
-
-        })
-
-    ));
-
-    const ribbon = new THREE.Mesh(
-
-        new THREE.BoxGeometry(
-
-            s*0.14,
-
-            s*1.015,
-
-            s*1.015
-
-        ),
-
-        new THREE.MeshLambertMaterial({
-
-            color:0xc8a96b
-
-        })
-
-    );
-
-    gift.add(ribbon);
-
-    const ribbon2 = ribbon.clone();
-
-    ribbon2.rotation.y = Math.PI/2;
-
-    gift.add(ribbon2);
-
-    const a = i/9*Math.PI*2;
-
-    gift.position.set(
-
-        Math.cos(a)*3,
-
-        s/2,
-
-        Math.sin(a)*3
-
-    );
-
-    gift.rotation.y = a;
-    groundGift(gift.position.x,gift.position.z,s);
-
-    tree.add(gift);
+const snow=weatherSystem(2000,0),floatingStars=weatherSystem(125,1);
+function configureWeather(){
+ for(const [k,high] of Object.entries({flakes:2000,stars:125,fall:2,drift:2})){
+   const input=document.getElementById('sky-'+k),out=document.getElementById('out-'+k);
+   const factor=high===2?100:1;
+   input.value=Math.round(Math.max(0,Math.min(high,weather[k]))*factor);
+   const apply=()=>{
+     weather[k]=Number(input.value)/factor;
+     out.textContent=input.value+(factor===100?'%':'');
+     snow.geometry.setDrawRange(0,weather.flakes);
+     floatingStars.geometry.setDrawRange(0,weather.stars);
+   };
+   input.oninput=apply;
+   input.onchange=()=>{try{localStorage.setItem("han.winter.14",JSON.stringify(weather))}catch{}};
+   apply();
+ }
 }
+configureWeather();
 
-// ==========================================
 // PHOTO DATABASE
 // ==========================================
 
@@ -2373,22 +2139,43 @@ function setVolume(value) {
         .textContent = value;
 }
 
-function toggleSettings() {
-
-    const panel = document.getElementById("settings");
-
-    panel.style.display =
-
-        panel.style.display==="block"
-
-        ? "none"
-
-        : "block";
+const $ui=id=>document.getElementById(id);
+let openMini=null;
+function hideMini(){
+ if(!openMini)return;
+ $ui(openMini).hidden=true;
+ document.querySelector('[data-pop="'+openMini+'"]').setAttribute('aria-expanded','false');
+ openMini=null;
 }
+function showMini(name){
+ const already=name===openMini;
+ hideMini();window.shutSyl?.();
+ if(already)return;
+ openMini=name;$ui(name).hidden=false;
+ document.querySelector('[data-pop="'+name+'"]').setAttribute('aria-expanded','true');
+}
+function toggleSettings(){showMini('settings')}
+document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>showMini(b.dataset.pop));
+document.querySelectorAll('.popX').forEach(b=>b.onclick=hideMini);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{changeColor(+b.dataset.mode);hideMini()});
+$ui('pickPhotos').onclick=()=>{hideMini();$ui('fileInput').click()};
+$ui('organise').onclick=()=>{hideMini();openManager()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mini,#controls'))hideMini()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMini()});
+let shapeIntent='tree';
+function reflectShape(shape){
+ shapeIntent=shape;
+ $ui('shapeBtn').textContent=shape==='tree'?'iuu húi ♡':'Rebuild tree';
+}
+$ui('shapeBtn').onclick=()=>{
+ hideMini();window.shutSyl?.();
+ window.giftShape?.(shapeIntent==='tree'?'galaxy':'tree');
+};
 
 let colorIndex = 0;
 function changeColor(mode) {
     colorIndex = mode;
+    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)));
 
     uniforms.uMode.value = mode;
 
@@ -2406,8 +2193,9 @@ function toggleUI() {
     uiHidden = !uiHidden;
 
     document.getElementById("controls")
-        .style.display = uiHidden?"none":"flex";
+        .style.display = uiHidden?"none":"";
 
+    document.getElementById("handToggle").style.display=uiHidden?"none":"";
     document.getElementById("heading")
         .style.display = uiHidden?"none":"block";
 
@@ -2417,8 +2205,7 @@ function toggleUI() {
     document.getElementById("musicBtn")
         .style.display = uiHidden?"none":"block";
 
-    document.getElementById("settings")
-        .style.display = "none";
+    hideMini();
 
     document.getElementById("toggleUI")
         .textContent = uiHidden?"SHOW UI":"HIDE UI";
@@ -2455,8 +2242,7 @@ document.addEventListener("keydown",function(e){
 
         closeManager();
 
-        document.getElementById("settings")
-            .style.display = "none";
+        hideMini();
     }
 });
 
@@ -2543,6 +2329,11 @@ function animate() {
     previousTime = time;
 
     uniforms.uTime.value = time;
+    winter.uSince.value=time-finishedAt;
+    floorMaterial.uniforms.uSince.value=winter.uSince.value;
+    winter.uSnowClock.value+=delta*weather.fall;
+    winter.uStarClock.value+=delta*weather.drift;
+    window.tickShape?.(delta);
 
     const repeatTime =
 
@@ -2565,23 +2356,12 @@ function animate() {
 
     circle.rotation.y = time*0.045;
 
-    star.rotation.y = time*0.35;
+    star.rotation.y = Math.atan2(camera.position.x,camera.position.z)+Math.sin(time*.83)*.39;
 
     star.visible = time>3.5;
 
     photoGroup.visible = time>4.0;
 
-    for(let i=1;i<snowPositions.length;i+=3) {
-
-        snowPositions[i] -= delta*0.4;
-
-        if(snowPositions[i]<0) {
-
-            snowPositions[i] = 25;
-        }
-    }
-
-    snowGeometry.attributes.position.needsUpdate = true;
 
     controls.update();
 
@@ -2600,9 +2380,12 @@ animate();
 
 window.addEventListener("resize",function(){
 
+    winter.uW.value=innerWidth;
+    winter.uH.value=innerHeight;
     camera.aspect = innerWidth/innerHeight;
 
     camera.updateProjectionMatrix();
+    if(shapeIntent==='galaxy')window.frameGreeting?.();
 
     renderer.setSize(innerWidth,innerHeight);
 });
@@ -2731,7 +2514,7 @@ window.addEventListener("resize",function(){
 
     <div>✊ Fist — Christmas tree</div>
     <div>🖐 Open palm — iuu húi</div>
-    <div>☝ Index — Rainbow spiral</div>
+    <div>☝ Index — Silver spiral</div>
     <div>✌ Peace — Change color</div>
     <div>🤏 Pinch — Zoom</div>
     <div>↔ Move hand — Rotate</div>
@@ -2740,9 +2523,9 @@ window.addEventListener("resize",function(){
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js"></script>
 
 <script>
 
@@ -2807,17 +2590,36 @@ const morphStart =
 // GALAXY PARTICLES
 // ======================================
 
-const tc=document.createElement('canvas'); tc.width=1600;tc.height=400;
-const tx=tc.getContext('2d');tx.font='bold 230px Georgia';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('iuu húi',800,200);
-const pixels=tx.getImageData(0,0,1600,400).data, dots=[];
-for(let y=0;y<400;y+=2)for(let x=0;x<1600;x+=2)if(pixels[(y*1600+x)*4+3]>150)dots.push([x,y]);
-const burst=new Float32Array(positions.length);
-const textScale=14/(tx.measureText('iuu húi').width);
-for(let i=0;i<COUNT;i++){
- const d=dots[i%dots.length];galaxyPositions.set([(d[0]-800)*textScale,4.8+(200-d[1])*textScale,(Math.random()-.5)*.16],i*3);
- const a=Math.random()*Math.PI*2,r=5+Math.sqrt(Math.random())*9;
- burst.set([Math.cos(a)*r,4.8+(Math.random()-.5)*12,Math.sin(a)*r*.65],i*3);
+// Bespoke brush lettering for “iuu húi”. Closed outlines keep hairlines and accents
+// identical on every device without a downloadable font.
+function writeHui(c){
+ const i='M 22 87 C 29 76 38 72 43 79 C 49 88 36 103 29 118 Q 10 157 33 142 C 44 136 55 119 63 110 Q 69 106 66 114 C 58 128 36 159 17 157 C 2 155 -1 143 5 126 C 10 112 16 103 22 87 Z M 43 63 C 36 61 38 52 44 45 C 51 36 63 36 62 46 C 61 54 52 67 43 63 Z';
+ const u='M 9 106 C 16 96 21 82 29 77 Q 42 70 45 81 C 46 89 33 106 28 118 Q 11 155 32 140 C 47 129 58 107 70 86 C 79 70 93 67 91 81 Q 90 87 78 109 C 56 153 67 157 96 121 L 106 107 Q 114 101 110 112 C 101 130 80 157 63 157 Q 39 158 50 128 C 39 141 26 160 11 156 Q -11 151 9 106 Z';
+ const h='M 6 145 C 12 118 35 53 57 22 C 73 -3 91 1 89 17 C 86 43 55 79 31 101 L 22 127 C 41 100 66 70 79 76 C 96 84 74 108 67 126 C 55 155 70 148 88 128 L 105 108 Q 112 104 108 114 C 94 136 78 160 57 156 C 31 152 60 105 64 95 C 55 96 35 121 21 145 C 15 157 2 160 6 145 Z M 36 88 C 55 67 80 35 81 17 Q 82 9 76 15 C 64 25 45 64 36 88 Z';
+ const acute='M 49 60 C 51 53 66 33 73 30 C 82 26 90 36 82 42 L 56 63 Q 46 69 49 60 Z';
+ const flick='M 11 138 C -8 143 -22 161 -30 169 Q -32 178 -26 172 Q 0 148 23 143 Z';
+ const d=(str,x,y,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.fill(new Path2D(str),'evenodd');c.restore()};
+ c.fillStyle='#ffffff';
+ d(flick,39,-13);
+ d(i,38,3,-.025);d(u,89,-2);d(u,182,1,-.025);
+ d(h,329,2,-.013);d(u,419,-1,.012);d(acute,419,-2);d(i,509,2,-.01);
+ d('M 24 146 C 57 130 69 102 85 96 C 92 94 91 98 86 101 C 73 108 54 144 33 153 Z',506,0);
 }
+const tc=document.createElement('canvas');tc.width=2400;tc.height=800;
+const tx=tc.getContext('2d',{willReadFrequently:true});tx.scale(4,4);tx.translate(0,10);
+writeHui(tx);
+const pixels=tx.getImageData(0,0,tc.width,tc.height).data,dots=[];
+for(let y=0;y<tc.height;y+=2)for(let x=0;x<tc.width;x+=2)if(pixels[(y*tc.width+x)*4+3]>95)dots.push(x+y*tc.width);
+const burst=new Float32Array(positions.length),textScale=14.8/tc.width;
+const penRandom=firRandom(2342);
+for(let i=0;i<COUNT;i++){
+ const d=dots[Math.floor(penRandom()*dots.length)];
+ galaxyPositions.set([((d%tc.width)-1200+penRandom()*2)*textScale,4.8+(407-Math.floor(d/tc.width)-penRandom()*2)*textScale,(penRandom()-.5)*.075],i*3);
+ const a=penRandom()*Math.PI*2,r=4.8+Math.sqrt(penRandom())*10;
+ burst.set([Math.cos(a)*r,4.8+(penRandom()-.5)*12.4,Math.sin(a)*r*.62],i*3);
+}
+tc.width=tc.height=1;dots.length=0;
+
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 // ======================================
 // HEART PARTICLES
@@ -2854,6 +2656,11 @@ for(let i = 0; i < COUNT; i++) {
 // SMOOTH SHAPE TRANSITION
 // ======================================
 
+window.frameGreeting=()=>{
+ controls.target.set(0,4.8,0);
+ camera.position.set(0,4.8,Math.max(15.4,21.45/camera.aspect));
+ controls.update();
+};
 function changeShape(shape) {
 
     if(targetShape === shape) return;
@@ -2862,8 +2669,9 @@ function changeShape(shape) {
 
     shapeLightStart = uniforms.uTree.value;
     targetShape = shape;
+    reflectShape(shape);
     holdRotation('shape', true);
-    if(shape==='galaxy') {camera.position.set(0,5.8,Math.max(32,34/camera.aspect));controls.target.set(0,4.8,0);controls.update();}
+    if(shape==='galaxy')window.frameGreeting();
     if(shape==='tree') resetCamera();
     shapeTransition = 0;
 
@@ -2912,6 +2720,8 @@ function updateMorph(delta) {
 
         currentShape = targetShape;
         if(targetShape==='tree') {
+            finishedAt=uniforms.uTime.value;
+            winter.uSince.value=floorMaterial.uniforms.uSince.value=0;
             holdRotation('shape', false);
             startSpiral();
         }
@@ -3187,7 +2997,7 @@ function processSingleHand(hand) {
 
     ) {
 
-        setGestureLabel("RAINBOW SPIRAL");
+        setGestureLabel("SILVER SPIRAL");
 
         triggerGesture("index", () => {
 
@@ -3598,91 +3408,26 @@ handButton.addEventListener("click", () => {
 // EXTRA ANIMATION LOOP
 // ======================================
 
-let lastMorphTime = performance.now();
-
-function handAnimation(now) {
-
-    requestAnimationFrame(handAnimation);
-
-    const delta = Math.min(
-
-        (now - lastMorphTime) / 1000,
-
-        0.05
-
-    );
-
-    lastMorphTime = now;
-
-    if(!started) return;
-
-    updateMorph(delta);
-
-    const isTree = targetShape === "tree" && shapeTransition >= 1;
-
-    if(!isTree) {
-
-        star.visible = false;
-
-        photoGroup.visible = false;
-
-        spiral.visible = false;
-
-        circle.visible = false;
-
-    } else {
-
-        circle.visible = true;
-    }
-
-    tree.children.forEach(child => {
-
-        if(
-
-            child !== particles
-
-            && child !== spiral
-
-            && child !== star
-
-            && child !== photoGroup
-
-        ) {
-
-            child.visible = isTree;
-        }
-
-    });
-
-}
-
-requestAnimationFrame(handAnimation);
-
-// Hide tree accessories before each render
-// when galaxy or heart mode is active.
-
-const originalRender = renderer.render.bind(renderer);
-
-renderer.render = function(s, c) {
-
-    firCore.visible = uniforms.uTime.value > 4.45 && targetShape === 'tree' && shapeTransition >= 1;
-
-    if(targetShape !== "tree" || shapeTransition < 1) {
-
-        star.visible = false;
-
-        photoGroup.visible = false;
-
-        spiral.visible = false;
-
-        circle.visible = false;
-    }
-
-    if(window.sylGroup) window.sylGroup.visible = targetShape === "tree" && shapeTransition >= 1;
-    originalRender(s, c);
-    if(s===scene && c===camera)window.syncTreeDecorations?.();
+// One animation loop. Visibility is evaluated before every render, including
+// interrupted gestures. A rebuild starts a fresh round of gift landings.
+window.tickShape=updateMorph;
+const drawScene=renderer.render.bind(renderer);
+renderer.render=function(s,c){
+ if(s===scene&&c===camera){
+   const isTree=targetShape==='tree'&&shapeTransition>=1;
+   const now=uniforms.uTime.value;
+   star.visible=isTree&&now>3.52;
+   photoGroup.visible=isTree&&now>4.0;
+   circle.visible=isTree;
+   firCore.visible=isTree&&now>=4.45;
+   parcels.visible=isTree&&winter.uSince.value>=0;
+   if(!isTree)spiral.visible=false;
+   if(window.sylGroup)window.sylGroup.visible=isTree&&now>4.15;
+   shadowFloor.visible=targetShape==='tree'&&isTree;
+ }
+ drawScene(s,c);
+ if(s===scene&&c===camera)window.syncTreeDecorations?.();
 };
-
 window.giftShape=changeShape;
 window.addEventListener("pagehide", () => {
 
@@ -3695,6 +3440,10 @@ window.addEventListener("pagehide", () => {
 </script>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
 <defs>
+  <filter id="plushReverse" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceGraphic" operator="dilate" radius="4.5" result="fur"/>
+      <feComposite in="fur" in2="SourceAlpha" operator="in"/>
+  </filter>
   <filter id="sylWhite" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
     <feComponentTransfer in="SourceGraphic">
       <feFuncR type="linear" slope="-7.083" intercept="6.72"/>
@@ -3799,7 +3548,7 @@ window.addEventListener("pagehide", () => {
 }
 </style>
 <div id="sylLayer" aria-label="Christmas tree decorations"></div>
-<section id="sylPanel" aria-label="Custom Christmas Tree" hidden>
+<section id="sylPanel" aria-label="Design your Christmas Tree with Sylvanian" hidden>
   <div class="row">
     <h2>Hân's little friends</h2>
     <button id="sylClose" aria-label="Close">CLOSE ×</button>
@@ -3839,6 +3588,7 @@ const panel=$('sylPanel'), grid=$('sylGrid'), select=$('sylSelect'), status=$('s
 const layer=$('sylLayer'), group=window.sylGroup=new THREE.Group();
 tree.add(group);
 const library=[{"name": "Baby Builders · No. 01", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_01.jpg"}, {"name": "Baby Builders · No. 02", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_02.jpg"}, {"name": "Baby Builders · No. 03", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_03.jpg"}, {"name": "Baby Builders · No. 04", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_04.jpg"}, {"name": "Baby Builders · No. 05", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_05.jpg"}, {"name": "Baby Builders · No. 06", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_06.jpg"}, {"name": "Baby Builders · No. 07", "collection": "Baby Builders", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/5838_07.jpg"}, {"name": "Blooming Baby Friends · No. 01", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_01.jpg"}, {"name": "Blooming Baby Friends · No. 02", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_02.jpg"}, {"name": "Blooming Baby Friends · No. 03", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_03.jpg"}, {"name": "Blooming Baby Friends · No. 04", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_04.jpg"}, {"name": "Blooming Baby Friends · No. 05", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_05.jpg"}, {"name": "Blooming Baby Friends · No. 06", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_06.jpg"}, {"name": "Blooming Baby Friends · No. 07", "collection": "Blooming Baby Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15612_07.jpg"}, {"name": "Baby Forest Costume · No. 01", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_01.jpg"}, {"name": "Baby Forest Costume · No. 02", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_02.jpg"}, {"name": "Baby Forest Costume · No. 03", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_03.jpg"}, {"name": "Baby Forest Costume · No. 04", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_04.jpg"}, {"name": "Baby Forest Costume · No. 05", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_05.jpg"}, {"name": "Baby Forest Costume · No. 06", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_06.jpg"}, {"name": "Baby Forest Costume · No. 07", "collection": "Baby Forest Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15327_07.jpg"}, {"name": "Baby Seashore Friends · No. 01", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_01.jpg"}, {"name": "Baby Seashore Friends · No. 02", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_02.jpg"}, {"name": "Baby Seashore Friends · No. 03", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_03.jpg"}, {"name": "Baby Seashore Friends · No. 04", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_04.jpg"}, {"name": "Baby Seashore Friends · No. 05", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_05.jpg"}, {"name": "Baby Seashore Friends · No. 06", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_06.jpg"}, {"name": "Baby Seashore Friends · No. 07", "collection": "Baby Seashore Friends", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/15307_07.jpg"}, {"name": "Baby Fun Hair · No. 01", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_01.jpg"}, {"name": "Baby Fun Hair · No. 02", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_02.jpg"}, {"name": "Baby Fun Hair · No. 03", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_03.jpg"}, {"name": "Baby Fun Hair · No. 04", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_04.jpg"}, {"name": "Baby Fun Hair · No. 05", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_05.jpg"}, {"name": "Baby Fun Hair · No. 06", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_06.jpg"}, {"name": "Baby Fun Hair · No. 07", "collection": "Baby Fun Hair", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14958_07.jpg"}, {"name": "Baby Camping · No. 01", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_01.jpg"}, {"name": "Baby Camping · No. 02", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_02.jpg"}, {"name": "Baby Camping · No. 03", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_03.jpg"}, {"name": "Baby Camping · No. 04", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_04.jpg"}, {"name": "Baby Camping · No. 05", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_05.jpg"}, {"name": "Baby Camping · No. 06", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_06.jpg"}, {"name": "Baby Camping · No. 07", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_07.jpg"}, {"name": "Baby Camping · No. 08", "collection": "Baby Camping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14344_08.jpg"}, {"name": "Baby Treats · No. 01", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_01.jpg"}, {"name": "Baby Treats · No. 02", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_02.jpg"}, {"name": "Baby Treats · No. 03", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_03.jpg"}, {"name": "Baby Treats · No. 04", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_04.jpg"}, {"name": "Baby Treats · No. 05", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_05.jpg"}, {"name": "Baby Treats · No. 06", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_06.jpg"}, {"name": "Baby Treats · No. 07", "collection": "Baby Treats", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14658_07.jpg"}, {"name": "Baby Fairytale · No. 01", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_01.jpg"}, {"name": "Baby Fairytale · No. 02", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_02.jpg"}, {"name": "Baby Fairytale · No. 03", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_03.jpg"}, {"name": "Baby Fairytale · No. 04", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_04.jpg"}, {"name": "Baby Fairytale · No. 05", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_05.jpg"}, {"name": "Baby Fairytale · No. 06", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_06.jpg"}, {"name": "Baby Fairytale · No. 07", "collection": "Baby Fairytale", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14962_07.jpg"}, {"name": "Baby Outdoor · No. 01", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_01.jpg"}, {"name": "Baby Outdoor · No. 02", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_02.jpg"}, {"name": "Baby Outdoor · No. 03", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_03.jpg"}, {"name": "Baby Outdoor · No. 04", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_04.jpg"}, {"name": "Baby Outdoor · No. 05", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_05.jpg"}, {"name": "Baby Outdoor · No. 06", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_06.jpg"}, {"name": "Baby Outdoor · No. 07", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_07.jpg"}, {"name": "Baby Outdoor · No. 08", "collection": "Baby Outdoor", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14120_08.jpg"}, {"name": "Baby Party · No. 01", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_01.jpg"}, {"name": "Baby Party · No. 02", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_02.jpg"}, {"name": "Baby Party · No. 03", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_03.jpg"}, {"name": "Baby Party · No. 04", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_04.jpg"}, {"name": "Baby Party · No. 05", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_05.jpg"}, {"name": "Baby Party · No. 06", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_06.jpg"}, {"name": "Baby Party · No. 07", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_07.jpg"}, {"name": "Baby Party · No. 08", "collection": "Baby Party", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14365_08.jpg"}, {"name": "Baby Costume · No. 01", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_01.jpg"}, {"name": "Baby Costume · No. 02", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_02.jpg"}, {"name": "Baby Costume · No. 03", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_03.jpg"}, {"name": "Baby Costume · No. 04", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_04.jpg"}, {"name": "Baby Costume · No. 05", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_05.jpg"}, {"name": "Baby Costume · No. 06", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_06.jpg"}, {"name": "Baby Costume · No. 07", "collection": "Baby Costume", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/14426_07.jpg"}, {"name": "Magical Baby · No. 01", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_01.jpg"}, {"name": "Magical Baby · No. 02", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_02.jpg"}, {"name": "Magical Baby · No. 03", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_03.jpg"}, {"name": "Magical Baby · No. 04", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_04.jpg"}, {"name": "Magical Baby · No. 05", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_05.jpg"}, {"name": "Magical Baby · No. 06", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_06.jpg"}, {"name": "Magical Baby · No. 07", "collection": "Magical Baby", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/magical_07.jpg"}, {"name": "Baby Shopping · No. 01", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_01.jpg"}, {"name": "Baby Shopping · No. 02", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_02.jpg"}, {"name": "Baby Shopping · No. 03", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_03.jpg"}, {"name": "Baby Shopping · No. 04", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_04.jpg"}, {"name": "Baby Shopping · No. 05", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_05.jpg"}, {"name": "Baby Shopping · No. 06", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_06.jpg"}, {"name": "Baby Shopping · No. 07", "collection": "Baby Shopping", "url": "https://www.sylvanianfamilies.com/assets/common/special/babies/img/item/shopping_07.jpg"}];
+library.unshift({name:'Thỏ nhỏ của Hân',collection:'Christmas Memories',url:$('pocketBunny').src,mask:'sylWhite'});
 const placed=[];
 let storage=null, restoring=true;
 const rad=Math.PI/180, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -3858,12 +3608,14 @@ function chooseTab(editing){
   panel.scrollTop=0;
 }
 function openPanel(editing=false){
+  hideMini();$('designBtn').setAttribute('aria-expanded','true');
   holdRotation('sylPanel',true);
   panel.hidden=false;
   chooseTab(editing);
 }
 function closePanel(){
   panel.hidden=true;
+  $('designBtn').setAttribute('aria-expanded','false');
   holdRotation('sylPanel',false);
 }
 $('sylClose').onclick=closePanel;
@@ -3871,54 +3623,268 @@ $('browseTab').onclick=()=>chooseTab(false);
 $('treeTab').onclick=()=>chooseTab(true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
 $('toggleUI').addEventListener('click',closePanel);
-$('controls').append(
-  button('CUSTOM CHRISTMAS TREE',()=>openPanel()),
-  button('IUU HÚI',()=>{closePanel();window.giftShape('galaxy')}),
-  button('REBUILD TREE',()=>{closePanel();window.giftShape('tree')})
-);
-
-// An anchor belongs to the rotating tree. The actual image remains a regular
-// <img>, so the browser can display and filter it even without pixel-read access.
+$('designBtn').onclick=()=>panel.hidden?openPanel(false):closePanel();
+window.shutSyl=closePanel;
+// A double-sided, closed relief created on this device from one cutout.
+// The distance from the outline sets local thickness. Small ears and feet
+// stay narrow, while the face and coat can have a rounded cross-section.
+function sculptPixels(bytes,N,M){
+ const pixels=N*N;
+ const inside=new Uint8Array(M*M),depth=new Float32Array(M*M),z=new Float32Array(M*M);
+ const rows=new Float32Array(N*3),left=new Uint16Array(N).fill(N),right=new Uint16Array(N);
+ let xmin=N,xmax=0,ymin=N,ymax=0;
+ const skin=new Uint8Array(pixels*8);skin.set(bytes);
+ for(let y=0;y<N;y++){
+   for(let x=0;x<N;x++){
+     const i=(y*N+x)*4;
+     if(bytes[i+3]<100)continue;
+     left[y]=Math.min(left[y],x);right[y]=Math.max(right[y],x);
+     xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+   }
+ }
+ if(xmax-xmin<7||ymax-ymin<7)throw Error('Empty silhouette');
+ // Infer a textile back with no repeated eyes. Take colour from the outer
+ // portions of each row and weave in grain and a tiny centre seam.
+ const fibre=firRandom(871310),gx0=(xmax+xmin)*.5;
+ for(let y=ymin;y<=ymax;y++){
+   const a=left[y],b=right[y],span=Math.max(1,b-a),sum=[0,0,0];let weight=0;
+   for(let x=a;x<=b;x++){
+     const i=(y*N+x)*4;if(bytes[i+3]<170)continue;
+     const edge=Math.abs((x-a)/span-.5);
+     const w=(.18+Math.exp(-Math.pow((edge-.32)*7,2)))*(Math.max(bytes[i],bytes[i+1],bytes[i+2])<61 ? .16 : 1);
+     for(let k=0;k<3;k++)sum[k]+=bytes[i+k]*w;
+     weight+=w;
+   }
+   for(let k=0;k<3;k++)rows[y*3+k]=weight?sum[k]/weight:rows[Math.max(0,y-1)*3+k];
+ }
+ for(let y=ymin;y<=ymax;y++){
+   const mean=[0,0,0];let sum=0;
+   for(let j=Math.max(ymin,y-7);j<=Math.min(y+7,ymax);j++){
+     const w=8-Math.abs(y-j);sum+=w;
+     for(let c=0;c<3;c++)mean[c]+=w*rows[3*j+c];
+   }
+   for(let x=left[y];x<=right[y];x++){
+     const p=4*(y*N+x),j=p+4*pixels;
+     const center=(left[y]+right[y])*.5;
+     const grain=(fibre()+fibre()-1)*8+Math.sin(2.5*x+.38*y)*1.65;
+     const seam=Math.abs(x-center)<1.22&&y%7<5?-7:0;
+     const high=(y-ymin)/(ymax-ymin);
+     const dx=Math.abs(x-gx0)/(xmax-xmin);
+     const keep=Math.max(0,Math.min(1,(high-.44)/.19,(dx+.18)*5));
+     const nearEdge=Math.min(right[y]-x,x-left[y]);
+     const blend=Math.max(.9*keep,Math.max(0,1-Math.max(0,nearEdge-1)/15),
+                             Math.max(0,Math.min(1,(.26-high)*9)),Math.max(0,Math.min(1,(dx-.31)*9)));
+     for(let c=0;c<3;c++)skin[j+c]=Math.max(0,Math.min(255,Math.round((1-blend)*mean[c]/sum+blend*bytes[p+c]+grain+seam)));
+     skin[j+3]=bytes[p+3];
+   }
+ }
+ const px=i=>Math.min(N-1,Math.round(i*(N-1)/(M-1)));
+ for(let y=1;y<M-1;y++)for(let x=1;x<M-1;x++){
+   const k=y*M+x;
+   if(bytes[(px(y)*N+px(x))*4+3]>98){inside[k]=1;depth[k]=M}
+ }
+ // Eight-neighbour distance transform and a rounded cap on either side.
+ for(const dir of [1,-1]){
+   for(let j=0;j<M*M;j++){
+     const i=dir===1?j:M*M-j-1;if(!inside[i])continue;
+     const above=i-dir*M;
+     depth[i]=Math.min(depth[i],depth[i-dir]+1,depth[above]+1,depth[above+1]+1.4142,depth[above-1]+1.4142);
+   }
+ }
+ const span=Math.max(xmax-xmin,ymax-ymin)+1,unit=1/span;
+ const gx=(xmin+xmax)/2,gy=(ymin+ymax)/2;
+ for(let i=0;i<depth.length;i++){
+    const d=Math.max(0,depth[i]-.96)*N/M*unit;
+    z[i]=.97*Math.sqrt(Math.min(d,.235)*(.47-Math.min(d,.235)))*Math.min(1,.67+4*d);
+ }
+ for(let n=0;n<12;n++){
+   const temp=z.slice();
+   for(let i=M+1;i<M*M-M-1;i++)if(depth[i]>1.42)z[i]=(4*temp[i]+temp[i-1]+temp[i+1]+temp[i-M]+temp[i+M])/8;
+ }
+ for(let j=0;j<depth.length;j++)if(depth[j]<1.42)z[j]=0;
+ const xyz=[],uv=[],faces=[];
+ const count=M*M;
+ for(let s=0;s<2;s++){
+   const o=s*count;
+   for(let y=0;y<M;y++)for(let x=0;x<M;x++){
+     const i=y*M+x,x0=x*(N-1)/(M-1),y0=y*(N-1)/(M-1);
+     xyz.push((x0-gx)*unit,(gy-y0)*unit,(s?-.88:1)*z[i]);
+     uv.push((x0+.5)/N,((y0+.5)/N+s)*.5);
+     if(x+1===M||y+1===M)continue;
+     const a=o+i,b=a+M,c=a+1,d=b+1;
+     if(inside[i]&&inside[i+M]&&inside[i+1])s?faces.push(a,c,b):faces.push(a,b,c);
+     if(inside[i+1]&&inside[i+M]&&inside[i+M+1])s?faces.push(c,d,b):faces.push(c,b,d);
+   }
+ }
+ return {xyz,uv,faces,skin};
+}
+const plushVertex=`
+ varying vec2 tex;
+ varying vec3 norm;
+ varying vec3 look;
+ void main(){
+  vec4 mv=modelViewMatrix*vec4(position,1.);
+  tex=uv;norm=normalize(normalMatrix*normal);
+  look=normalize(-mv.xyz);
+  gl_Position=projectionMatrix*mv;
+ }`;
+const plushFrag=`
+ uniform sampler2D uSkin;
+ varying vec2 tex;
+ varying vec3 norm;
+ varying vec3 look;
+ void main(){
+   vec4 tone=texture2D(uSkin,tex);
+   if(tone.a<.24)discard;
+   vec3 n=normalize(norm),v=normalize(look);
+   vec3 key=normalize(mat3(viewMatrix)*vec3(-.68,.72,.46));
+   float sun=max(0.,dot(n,key)),front=max(0.,dot(n,v));
+   vec3 c=tone.rgb*(vec3(.621,.636,.657)+vec3(.34,.30,.26)*sun+.189*front);
+   c+=vec3(.13,.108,.071)*pow(1.-front,3.);
+   gl_FragColor=vec4(c,1.);
+ }`;
+function buildPlush(img,o){
+ const N=320,M=154,can=document.createElement('canvas');
+ can.width=can.height=N;
+ const ctx=can.getContext('2d',{willReadFrequently:true});
+ const k=(N-10)/Math.max(img.naturalWidth,img.naturalHeight);
+ const w=img.naturalWidth*k,h=img.naturalHeight*k;
+ ctx.drawImage(img,(N-w)/2,(N-h)/2,w,h);
+ const data=ctx.getImageData(0,0,N,N).data;
+ if(o.mask!=='off')clearBorder(data,N,N,o.mask,true);
+ const {xyz,uv,faces,skin}=sculptPixels(data,N,M);
+ if(!faces.length)throw Error('Empty object');
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ g.setIndex(faces);g.computeVertexNormals();
+ const tex=new THREE.DataTexture(skin,N,2*N,THREE.RGBAFormat);
+ tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
+ const mat=new THREE.ShaderMaterial({uniforms:{uSkin:{value:tex}},vertexShader:plushVertex,fragmentShader:plushFrag});
+ return new THREE.Mesh(g,mat);
+}
+function clearToy(o){
+ if(o.mesh){
+   o.anchor.remove(o.mesh);
+   o.mesh.material.uniforms.uSkin.value.dispose();
+   o.mesh.geometry.dispose();o.mesh.material.dispose();o.mesh=null;
+ }
+ o.stack?.remove();o.stack=null;
+}
+async function readableImage(o){
+ if(!/^https?:/i.test(o.url))return o.img;
+ const url=new URL(o.url,location.href);
+ if(url.origin===location.origin)return o.img;
+ // Without CORS the picture may still be displayed but must not enter WebGL.
+ const image=imageFor(o);image.crossOrigin='anonymous';image.src=o.url;
+ await image.decode();return image;
+}
+function layerVolume(o){
+ // A cross-origin photo can still be given a solid edge using nested silhouettes.
+ // No canvas readback, no proxy and no transparency animation at grazing angles.
+ const shell=document.createElement('span');shell.className='toyStack';
+ o.el.append(shell);o.stack=shell;o.renderedMask=o.mask;
+ const filter=o.mask==='off'?'':'url(#'+o.mask+') ';
+ const layers=14;
+ for(let j=0;j<=layers;j++){
+   const slice=imageFor(o);slice.alt='';slice.src=o.url;
+   const light=.75+.20*(j/layers);
+   slice.style.filter=filter+'url(#plushReverse) brightness('+light+')';
+   shell.append(slice);
+ }
+ const front=imageFor(o);front.alt='';front.src=o.url;
+ front.style.filter=filter||'none';shell.append(front);
+}
+function turnLayers(o,angle,pitch){
+ const c=Math.cos(angle),s=Math.sin(angle),facing=c>0;
+ const sx=Math.max(.14,Math.abs(c));
+ const length=o.stack.children.length-2;
+ o.stack.style.transform='rotate('+(-o.tilt)+'deg)';
+ for(let j=0;j<=length;j++){
+   const pos=j/length*2-1;
+   const dx=pos*29*s*o.thick;
+   const dy=pos*20*pitch*c*o.thick;
+   const scale=1-.16*pos*pos;
+   const st=o.stack.children[j].style;
+   st.zIndex=String(facing?j+1:length-j+1);
+   st.transform='translate('+dx+'px,'+dy+'px) scale('+(sx*scale)+','+scale+')';
+ }
+ const f=o.stack.lastElementChild;
+ f.hidden=!facing;f.style.zIndex=String(length+2);
+ f.style.transform='translate('+(19*s*o.thick)+'px,'+(17*pitch*c*o.thick)+'px) scaleX('+Math.max(.015,c)+')';
+}
+async function refreshToy(o){
+ const attempt=o.attempt=(o.attempt||0)+1;
+ if(!o.img.complete&&!o.loaded)return;
+ let image;
+ if(!o.stack&&!o.mesh&&/^https?:/i.test(o.url)){
+   layerVolume(o);o.loaded=true;place(o);
+ }
+ try{image=o.safeImage||await readableImage(o)}catch{}
+ if(!placed.includes(o)||attempt!==o.attempt)return;
+ if(!image&&o.stack&&o.renderedMask===o.mask){if(current()===o)edit();return}
+ clearToy(o);
+ if(image){
+    try{
+     o.mesh=buildPlush(image,o);o.safeImage=image;o.anchor.add(o.mesh);
+    }catch(e){console.warn('Using layered ornament',e.message)}
+ }
+ if(!o.mesh)layerVolume(o);
+ place(o);o.loaded=true;
+ if(current()===o)edit();
+}
+function hangRadius(o){
+ const rim=WIDTH*Math.pow(1-o.h/HEIGHT,.85);
+ return rim*(.81+.128*o.r)+Math.min(o.size,rim)*.15;
+}
 function place(o){
-  const t=o.h/HEIGHT, envelope=WIDTH*Math.pow(1-t,.85);
-  const a=o.a*rad;
-  const radius=envelope*(.53+.096*o.r);
-  o.anchor.position.set(Math.cos(a)*radius,o.h+.5,Math.sin(a)*radius);
-  o.displaySize=Math.min(o.size,envelope*1.08);
-  o.cos=Math.cos(a);o.sin=Math.sin(a);
+ const envelope=WIDTH*Math.pow(1-o.h/HEIGHT,.85);
+ const a=o.a*rad,r=hangRadius(o);
+ o.cos=Math.cos(a);o.sin=Math.sin(a);
+ o.anchor.position.set(o.cos*r,o.h+.5,o.sin*r);
+ o.anchor.rotation.y=Math.PI/2-a+o.yaw*rad;
+ o.displaySize=Math.min(o.size,envelope*1.13);
+ if(o.mesh){
+    o.mesh.rotation.z=o.tilt*rad;
+    o.mesh.scale.set(o.displaySize,o.displaySize,o.displaySize*o.thick);
+ }
 }
 const clip=new THREE.Vector4(),eye=new THREE.Vector3();
 function projectAnchor(matrix,view,projection,box){
-  clip.set(0,0,0,1).applyMatrix4(matrix).applyMatrix4(view).applyMatrix4(projection);
-  if(clip.w<=0 || Math.abs(clip.z)>clip.w)return null;
-  // One perspective divide, in CSS pixels relative to the visible canvas.
-  return {
-    x:box.left+(1+clip.x/clip.w)*box.width/2,
-    y:box.top+(1-clip.y/clip.w)*box.height/2,
-    unit:box.height*projection.elements[5]/(2*clip.w),
-    depth:clip.w
-  };
+ clip.set(0,0,0,1).applyMatrix4(matrix).applyMatrix4(view).applyMatrix4(projection);
+ if(clip.w<=0||Math.abs(clip.z)>clip.w)return null;
+ return {
+   x:box.left+(1+clip.x/clip.w)*box.width/2,
+   y:box.top+(1-clip.y/clip.w)*box.height/2,
+   unit:box.height*projection.elements[5]/(2*clip.w),depth:clip.w
+ };
 }
 window.syncTreeDecorations=()=>{
-  const visible=started && group.visible && tree.visible && placed.length>0;
-  layer.hidden=!visible;
-  if(!visible)return;
-  const box=renderer.domElement.getBoundingClientRect();
-  camera.getWorldPosition(eye);
-  group.worldToLocal(eye);
-  const horizontal=Math.hypot(eye.x,eye.z);
-  for(const o of placed){
-    const el=o.el;
-    const front=horizontal<.01?1:(eye.x*o.cos+eye.z*o.sin)/horizontal;
-    const p=projectAnchor(o.anchor.matrixWorld,camera.matrixWorldInverse,camera.projectionMatrix,box);
-    el.hidden=!p||front<.035||!o.loaded;
-    if(el.hidden)continue;
-    const px=p.unit*o.displaySize;
-    el.style.opacity=String(clamp((front-.035)/.25,0,1));
-    el.style.zIndex=String(Math.max(0,10000-Math.round(p.depth*100)));
-    el.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) rotate('+(-o.tilt)+'deg) scale('+(px/160)+') translate(-50%,-50%)';
-    o.unit=p.unit;
-  }
+ const visible=started&&group.visible&&tree.visible&&placed.length>0;
+ layer.hidden=!visible;if(!visible)return;
+ const box=renderer.domElement.getBoundingClientRect();
+ camera.getWorldPosition(eye);group.worldToLocal(eye);
+ const horizontal=Math.hypot(eye.x,eye.z);
+ for(const o of placed){
+   const el=o.el;
+   const front=horizontal<.01?1:(eye.x*o.cos+eye.z*o.sin)/horizontal;
+   const p=projectAnchor(o.anchor.matrixWorld,camera.matrixWorldInverse,camera.projectionMatrix,box);
+   // DOM controls are hit targets only for the mesh. The actual model stays in
+   // the depth buffer and is occluded by needles, exactly like the gifts.
+   el.hidden=!p||!o.loaded||front<-.73;
+   if(el.hidden)continue;
+   const px=p.unit*o.displaySize;
+   el.style.zIndex=String(Math.max(0,10000-Math.round(p.depth*100)));
+   el.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) scale('+(px/160)+') translate(-50%,-50%)';
+   o.unit=p.unit;
+   if(o.stack){
+     const viewing=Math.atan2(eye.x-o.anchor.position.x,eye.z-o.anchor.position.z);
+     turnLayers(o,o.anchor.rotation.y-viewing,clamp((eye.y-o.anchor.position.y)/Math.max(1,horizontal),-1,1));
+     const cut=clamp((.066-front)*1.46,0,1)*100;
+     const sign=eye.z*o.cos-eye.x*o.sin;
+     el.style.clipPath=sign>0?'inset(0 0 0 '+cut+'%)':'inset(0 '+cut+'% 0 0)';
+   }else{el.style.clipPath='none'}
+ }
 };
 
 // Keep the original database and record layout. Restored remote images always
@@ -3933,8 +3899,8 @@ function save(){
   try{
     const tx=storage.transaction('data','readwrite');
     tx.onabort=warnStorage;
-    const records=placed.map(({id,name,collection,url,local,h,a,r,size,tilt,mask})=>
-      ({id,name,collection,url,local,h,a,r,size,tilt,mask}));
+    const records=placed.map(({id,name,collection,url,local,h,a,r,size,tilt,yaw,thick,mask})=>
+      ({id,name,collection,url,local,h,a,r,size,tilt,yaw,thick,mask}));
     tx.objectStore('data').put({library:library.filter(x=>x.local),placed:records},'state');
   }catch{warnStorage()}
 }
@@ -3959,13 +3925,10 @@ function imageFor(item){
   img.alt=item.name;img.draggable=false;img.referrerPolicy='no-referrer';
   return img;
 }
-function maskImage(o){
-  const filter=o.mask==='off'?'none':'url(#'+o.mask+')';
-  o.img.style.filter=filter;
-  o.img.style.webkitFilter=filter;
-}
+
 function frontView(o){
   window.giftShape('tree');
+  o.yaw=0;place(o);
   const d=Math.max(19,17/camera.aspect);
   controls.target.set(0,4.8,0);
   camera.position.set(o.cos*d,5.8,o.sin*d);
@@ -3987,22 +3950,24 @@ function add(item,restore=false){
     r:restore?clamp(Number(item.r??1),0,2):1,
     size:restore?clamp(Number(item.size??1.38),.2,2):1.38,
     tilt:restore?clamp(Number(item.tilt??0),-180,180):0,
+    yaw:restore?clamp(Number(item.yaw??0),-180,180):0,
+    thick:restore?clamp(Number(item.thick??1),.4,1.65):1,
     mask:['sylWhite','sylLight','sylStrong','off'].includes(item.mask)?item.mask:
          (/^https?:/i.test(item.url)?'sylWhite':'off')
   };
   o.el=button('',e=>{if(e.detail===0){refresh(o.id);openPanel(true)}});
   o.el.className='sylBuddy';o.el.hidden=true;
   o.el.setAttribute('aria-label','Chỉnh '+o.name);
-  o.img=imageFor(o);o.el.append(o.img);
-  maskImage(o);
+  o.img=imageFor(o);
   place(o);
   group.add(o.anchor);
   layer.append(o.el);
   placed.push(o);
   bindMove(o);
-  o.img.onload=()=>{
+  o.img.onload=async()=>{
     if(!placed.includes(o))return;
-    o.loaded=true;
+    await refreshToy(o);
+    if(!placed.includes(o))return;
     if(!restore)showNotice('Đã thêm '+o.name+' ♡');
   };
   o.img.onerror=()=>{
@@ -4019,7 +3984,7 @@ function add(item,restore=false){
 function remove(o){
   const n=placed.indexOf(o);if(n<0)return;
   holdRotation(o,false);
-  o.el.remove();group.remove(o.anchor);placed.splice(n,1);
+  clearToy(o);o.el.remove();group.remove(o.anchor);placed.splice(n,1);
   refresh();save();
 }
 function bindMove(o){
@@ -4040,7 +4005,7 @@ function bindMove(o){
     if(Math.hypot(dx,dy)<4&&!drag.moved)return;
     drag.moved=true;
     o.h=clamp(drag.h-dy/drag.unit,.2,8);
-    const r=WIDTH*Math.pow(1-o.h/HEIGHT,.85)*(.53+.096*o.r);
+    const r=hangRadius(o);
     o.a=wrap((drag.facing+Math.asin(clamp(drag.offset-dx/(drag.unit*r),-.92,.92)))/rad);
     place(o);
   };
@@ -4070,7 +4035,8 @@ function edit(){
   if(!o)return;
   for(const [key,label,min,max,step] of [
     ['h','Độ cao',.2,8,.05],['a','Quanh cây',0,360,1],['r','Xa thân cây',0,2,.05],
-    ['size','Kích thước',.2,2,.05],['tilt','Góc nghiêng',-180,180,1]
+    ['size','Kích thước',.2,2,.05],['tilt','Góc nghiêng',-180,180,1],
+    ['yaw','Xoay bé 3D',-180,180,1],['thick','Độ dày',.4,1.65,.05]
   ]){
     const l=document.createElement('label');l.className='sylLine';l.textContent=label;
     const input=document.createElement('input'),value=document.createElement('output');
@@ -4084,11 +4050,14 @@ function edit(){
   for(const [v,name] of [['sylWhite','Nền trắng'],['sylLight','Giữ thêm lông trắng'],['sylStrong','Xóa thêm viền sáng'],['off','Ảnh đã trong suốt']]){
     mask.add(new Option(name,v));
   }
-  mask.value=o.mask;mask.onchange=()=>{o.mask=mask.value;maskImage(o);save()};
+  mask.value=o.mask;mask.onchange=()=>{o.mask=mask.value;refreshToy(o);save()};
   l.append(mask);el.append(l);
+  const hint=document.createElement('p');
+  hint.textContent=o.mesh?'Khối 3D · Mặt sau ước lượng từ màu lông và áo.':o.stack?'Ảnh web này chỉ hiển thị được theo lớp. Tải ảnh của bé lên để tạo khối 3D.':'Đang dựng bé…';
+  el.append(hint);
 }
 select.onchange=edit;
-$('sylFocus').onclick=()=>{if(current())frontView(current());closePanel()};
+$('sylFocus').onclick=()=>{if(current()){frontView(current());save();edit()}closePanel()};
 $('sylDelete').onclick=()=>{if(current())remove(current())};
 function render(){
   grid.replaceChildren();
@@ -4116,7 +4085,8 @@ $('sylSearch').oninput=render;
 
 // For personal photos sample only a local file, never read third-party pixels.
 // A border-connected selection keeps enclosed white details on the toy.
-function clearBorder(data,w,h){
+function clearBorder(data,w,h,mode='sylWhite',force=false){
+  const limit=mode==='sylStrong'?207:mode==='sylLight'?242:229;
   const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
   let head=0,tail=0,edges=0,clear=0,white=0;
   function sample(i){
@@ -4127,16 +4097,16 @@ function clearBorder(data,w,h){
   }
   for(let x=0;x<w;x++){sample(x);sample((h-1)*w+x)}
   for(let y=0;y<h;y++){sample(y*w);sample(y*w+w-1)}
-  if(clear/edges>.85)return 'transparent';
+  if(!force&&clear/edges>.85)return 'transparent';
   if((clear+white)/edges<.88)return 'photo';
   function visit(i){
     if(seen[i])return;
     seen[i]=1;
     const p=i*4,m=Math.min(data[p],data[p+1],data[p+2]);
-    if(m<229&&data[p+3]>15)return;
-    const a=Math.min(1,Math.max(0,(248-m)/19));
+    if(m<limit&&data[p+3]>15)return;
+    const a=Math.min(1,Math.max(0,(Math.max(249,limit+10)-m)/(Math.max(249,limit+10)-limit)));
     data[p+3]=Math.round(a*data[p+3]);
-    if(m>=239||data[p+3]<15)queue[tail++]=i;
+    if(m>=limit+7||data[p+3]<15)queue[tail++]=i;
   }
   for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
   for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1)}
@@ -4192,11 +4162,71 @@ recover().then(state=>{
   if(Array.isArray(state?.library))library.unshift(...state.library.filter(i=>i?.local&&i.url));
   if(Array.isArray(state?.placed)){
     for(const o of state.placed)if(o&&o.url)add(o,true);
-    if(placed.length&&!started)frontView(placed[0]);
+    if(placed.length&&!started){const o=placed[0],d=Math.max(19,17/camera.aspect);camera.position.set(o.cos*d,5.8,o.sin*d);controls.update()}
   }
 }).finally(()=>{restoring=false;refresh();render()});
 })();
 </script>
+<style>
+:root{--rim:#d4b77966;--panel:#091511f5;--mist:#f5e6c5}
+#controls{bottom:max(18px,env(safe-area-inset-bottom));gap:7px;align-items:stretch;width:calc(100% - 26px);z-index:48}
+#controls button,.mini button{font:500 12px/1.2 system-ui,sans-serif;letter-spacing:.18px;border:1px solid var(--rim);display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--mist);background:#08130ee8;padding:11px 15px;border-radius:40px;backdrop-filter:blur(12px);transition:background .2s,border-color .2s}
+#controls button:hover,#controls button[aria-expanded=true],.mini button:hover,.mini button[aria-pressed=true]{background:#3d3725;border-color:#dec382}
+#controls button:focus-visible,.mini button:focus-visible{outline:2px solid var(--mist);outline-offset:3px}
+#controls #designBtn{padding-block:2px;padding-inline-start:9px;color:#fff1ce;background:linear-gradient(115deg,#23372ded,#121d17ef);border-color:#c6ad76a6}
+#controls #designBtn:hover{border-color:#ffdea2}
+#controls #shapeBtn{font:italic 18px Georgia,serif;color:#232117;background:linear-gradient(115deg,#fff2cf,#d9bc86);min-width:102px}
+#pocketBunny{width:34px;height:36px;object-fit:contain;filter:url(#sylWhite);align-self:center}
+#hint{bottom:82px;letter-spacing:1.7px;opacity:.67}
+#controls .wheel,.mini i{height:13px;width:13px;flex:none;display:block;background:var(--paint);border-radius:100%;box-shadow:0 0 0 1px #ffe1b745}
+.wheel{--paint:conic-gradient(#e77979,#f6d362,#93dc88,#81c7de,#b396eb,#e77979)}
+#settings.mini,.mini{display:block;position:fixed;top:auto;bottom:84px;left:50%;right:auto;transform:translateX(-50%);width:min(345px,calc(100vw - 24px));z-index:68;border-radius:20px;background:var(--panel);padding:19px;border:1px solid var(--rim);box-shadow:0 14px 50px #0009;backdrop-filter:blur(16px);max-height:calc(100dvh - 154px);overflow:auto;overscroll-behavior:contain;color:var(--mist)}
+#settings.mini{left:auto;right:17px;transform:none;width:min(392px,calc(100vw - 30px))}
+#settings[hidden],.mini[hidden]{display:none!important}
+.miniTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.miniTitle h3,#settings h3{font:normal 22px/1.12 Georgia,serif;margin:0;letter-spacing:.1px}
+.mini button.popX{height:30px;width:30px;border:0;font:22px/1 Georgia;padding:0;background:#f9eec112}
+#swatches,.sliderPair,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+#swatches button{justify-content:flex-start}
+#swatches button:last-child{grid-column:span 2}
+#settings .lineTitle{margin-top:14px;padding-top:13px;border-top:1px solid #c6a25d33;color:#d9be83;letter-spacing:2px;text-transform:uppercase;font:11px/1.3 system-ui,sans-serif;letter-spacing:1.9px}
+#settings label{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:7px 0 3px;font:12px/1.4 system-ui,sans-serif}
+#settings output{font-variant-numeric:tabular-nums;color:#efd196}
+#settings input{width:100%;padding:0;margin:4px 0;cursor:pointer}
+.actions{margin-top:14px}.actions button{padding-inline:7px}
+#photoMenu{width:min(292px,calc(100vw - 24px))}
+#photoMenu>button{width:100%;margin:4px 0}
+#notice{pointer-events:none;max-width:90vw}
+@media(max-width:1110px){
+ #hint{display:none}
+ #controls{max-width:715px}
+ #settings.mini,.mini{bottom:126px;max-height:calc(100dvh - 180px)}
+}
+@media(max-width:720px){
+ #controls{display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:37px 42px;gap:6px;width:min(97vw,505px);bottom:max(12px,env(safe-area-inset-bottom))}
+ #controls button{padding:6px 9px;gap:4px;font-size:11px;letter-spacing:0}
+ #controls #designBtn{grid-column:1/3;grid-row:2;text-align:left;justify-content:flex-start;line-height:1.13}
+ #controls #shapeBtn{grid-column:3;grid-row:2;min-width:0;font-size:16px}
+ #controls #customBtn{line-height:1.04}
+ #settings.mini,.mini{bottom:116px;max-height:calc(100dvh - 140px);padding:15px}
+ #settings.mini{right:50%;transform:translateX(50%)}
+ #handToggle{top:12px;right:50%;transform:translateX(50%);font-size:9px;white-space:nowrap}
+ #heading{top:67px}
+ #handGuide{top:110px}
+ #pocketBunny{width:27px;height:34px}
+ #musicBtn,#toggleUI{top:12px;padding-inline:7px}
+ #musicBtn{left:6px}#toggleUI{right:6px}
+}
+@media(max-width:380px){#controls button{font-size:10px;padding:6px}#controls #customBtn span{display:none}#handToggle{font-size:8px;padding:8px 4px;right:47%}#musicBtn,#toggleUI{font-size:8px}}
+@media(max-height:510px){#settings.mini,.mini{bottom:12px;max-height:calc(100dvh - 24px)}}
+
+#sylLayer .toyStack,#sylLayer .toyStack img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:center}
+#sylLayer .sylBuddy{border-radius:0;overflow:visible}
+#sylLayer .sylBuddy:hover{background:transparent}
+#sylLayer .sylBuddy[hidden]{display:none!important}
+#sylPanel{z-index:81}
+#notice{z-index:125}
+</style>
 </body>
 </html>
 
