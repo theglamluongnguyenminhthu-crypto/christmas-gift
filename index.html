@@ -14,7 +14,7 @@
 body {
     margin: 0;
     overflow: hidden;
-    background: #030504;
+    background: #020403;
     color: #e8d9b4;
     font-family: Georgia, serif;
 }
@@ -26,7 +26,7 @@ canvas {
 
 #heading {
     position: fixed;
-    top: 25px;
+    top: 22px;
     width: 100%;
     text-align: center;
     pointer-events: none;
@@ -34,84 +34,181 @@ canvas {
 }
 
 #heading h1 {
+    font-size: 22px;
     font-weight: normal;
-    font-size: 23px;
-    letter-spacing: 7px;
-    margin-bottom: 8px;
+    letter-spacing: 6px;
+    margin: 0 0 10px;
 }
 
 #heading p {
-    font-size: 11px;
-    letter-spacing: 3px;
-    opacity: .5;
+    font-size: 10px;
+    letter-spacing: 4px;
+    opacity: .6;
 }
 
 #controls {
     position: fixed;
-    bottom: 24px;
+    bottom: 22px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    width: 95%;
+    gap: 7px;
+    width: 94%;
     z-index: 10;
 }
 
 button, .upload {
-    background: rgba(10,15,12,.8);
+    background: rgba(12,18,14,.85);
     color: #e8d9b4;
     border: 1px solid #73664a;
     border-radius: 5px;
-    padding: 10px 14px;
+    padding: 10px 13px;
     cursor: pointer;
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 1px;
-    backdrop-filter: blur(15px);
+    backdrop-filter: blur(12px);
 }
 
 button:hover, .upload:hover {
-    background: #353326;
+    background: #51452d;
 }
 
 #fileInput {
     display: none;
 }
 
+#hint {
+    position: fixed;
+    bottom: 115px;
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: .5;
+    pointer-events: none;
+}
+
+#toggleUI {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 30;
+}
+
 #viewer {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.92);
+    background: rgba(0,0,0,.94);
     display: none;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 20px;
     z-index: 100;
 }
 
 #viewer img {
     max-width: 88vw;
-    max-height: 80vh;
+    max-height: 75vh;
     object-fit: contain;
-    border: 2px solid #c8a96b;
-    box-shadow: 0 0 50px #c8a96b33;
+    border: 3px solid #c8a96b;
+    box-shadow: 0 0 40px #c8a96b33;
 }
 
-#close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
+.viewer-buttons {
+    display: flex;
+    gap: 12px;
 }
 
-#hint {
+.danger {
+    color: #ffb2ad;
+    border-color: #914840;
+}
+
+#manager {
     position: fixed;
-    bottom: 85px;
+    inset: 0;
+    background: rgba(0,0,0,.92);
+    z-index: 90;
+    display: none;
+    overflow: auto;
+    padding: 25px;
+}
+
+#managerHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+#photoList {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+}
+
+.photo-card {
+    border: 1px solid #73664a;
+    padding: 8px;
+    border-radius: 5px;
+    background: #101510;
+}
+
+.photo-card img {
     width: 100%;
+    height: 130px;
+    object-fit: cover;
+}
+
+.photo-card button {
+    width: 100%;
+    margin-top: 7px;
+}
+
+#notice {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #20291e;
+    padding: 12px 20px;
+    border: 1px solid #73664a;
+    border-radius: 5px;
+    font-size: 12px;
+    z-index: 120;
+    display: none;
     text-align: center;
-    font-size: 11px;
-    letter-spacing: 2px;
-    opacity: .45;
-    pointer-events: none;
+}
+
+@media(max-width:600px) {
+    #heading h1 {
+        font-size: 16px;
+        letter-spacing: 3px;
+    }
+
+    #heading p {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    #heading {
+        top: 55px;
+    }
+
+    #hint {
+        display: none;
+    }
+
+    button, .upload {
+        font-size: 9px;
+        padding: 9px;
+    }
 }
 </style>
 </head>
@@ -123,31 +220,74 @@ button:hover, .upload:hover {
     <p>A LITTLE UNIVERSE OF US</p>
 </div>
 
+<button id="toggleUI" onclick="toggleUI()">
+    HIDE UI
+</button>
+
 <div id="hint">
     DRAG TO ROTATE · SCROLL TO ZOOM · TAP A PHOTO
 </div>
 
 <div id="controls">
+
     <button onclick="changeColor(0)">FOREST</button>
     <button onclick="changeColor(1)">GOLD</button>
     <button onclick="changeColor(2)">ICE</button>
     <button onclick="changeColor(3)">RED</button>
-    <button onclick="changeColor(4)">RAINBOW</button>
-    <button onclick="rainbowWave()">COLOR WAVE</button>
+    <button onclick="changeColor(4)">PURPLE</button>
+    <button onclick="changeColor(5)">RAINBOW</button>
+    <button onclick="changeColor(6)">AUTO COLOR</button>
+
+    <button onclick="startSpiral()">RAINBOW SPIRAL</button>
 
     <label class="upload">
         + ADD PHOTOS
-        <input type="file" id="fileInput"
+        <input id="fileInput" type="file"
                accept="image/*" multiple>
     </label>
 
-    <button onclick="resetCamera()">RESET</button>
+    <button onclick="openManager()">MANAGE PHOTOS</button>
+    <button onclick="resetCamera()">RESET VIEW</button>
+
 </div>
 
 <div id="viewer">
-    <button id="close" onclick="closePhoto()">CLOSE ×</button>
+
     <img id="largePhoto">
+
+    <div class="viewer-buttons">
+
+        <button onclick="closePhoto()">CLOSE</button>
+
+        <button class="danger" onclick="deleteSelectedPhoto()">
+            DELETE PHOTO
+        </button>
+
+    </div>
+
 </div>
+
+<div id="manager">
+
+    <div id="managerHeader">
+
+        <h2>Memory Collection</h2>
+
+        <div>
+            <button class="danger" onclick="deleteAllPhotos()">
+                DELETE ALL
+            </button>
+
+            <button onclick="closeManager()">CLOSE ×</button>
+        </div>
+
+    </div>
+
+    <div id="photoList"></div>
+
+</div>
+
+<div id="notice"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -155,23 +295,44 @@ button:hover, .upload:hover {
 
 <script>
 
-// ==========================================
+// ============================================
+// SETTINGS
+// ============================================
+
+const COUNT = 350000;
+const HEIGHT = 9;
+const WIDTH = 3.65;
+
+const SPIRAL_COUNT = 32000;
+const SPIRAL_TURNS = 8;
+const SPIRAL_DURATION = 8;
+const SPIRAL_REPEAT = 14;
+
+// Permanent photos from GitHub.
+// Add your photo paths here.
+
+const savedPhotos = [
+
+    // "photos/1.jpg",
+    // "photos/2.jpg",
+    // "photos/3.jpg",
+
+];
+
+// ============================================
 // SCENE
-// ==========================================
+// ============================================
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x030504);
-scene.fog = new THREE.FogExp2(0x030504, 0.012);
+scene.background = new THREE.Color(0x020403);
 
 const camera = new THREE.PerspectiveCamera(
-    48,
+    45,
     innerWidth / innerHeight,
     0.1,
     150
 );
-
-camera.position.set(0, 5.4, 19);
 
 const renderer = new THREE.WebGLRenderer({
     antialias: false,
@@ -181,7 +342,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setSize(innerWidth, innerHeight);
 
 renderer.setPixelRatio(
-    Math.min(devicePixelRatio, 1.75)
+    Math.min(devicePixelRatio, 1.5)
 );
 
 document.body.appendChild(renderer.domElement);
@@ -191,84 +352,108 @@ const controls = new THREE.OrbitControls(
     renderer.domElement
 );
 
-controls.target.set(0, 4.7, 0);
+controls.target.set(0, 4.8, 0);
 controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.enablePan = false;
-controls.minDistance = 2;
-controls.maxDistance = 32;
+controls.dampingFactor = 0.065;
+controls.enablePan = true;
+controls.minDistance = 1.3;
+controls.maxDistance = 60;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.45;
-controls.update();
+controls.autoRotateSpeed = 0.4;
+
+function resetCamera() {
+
+    const distance = Math.max(
+        19,
+        17 / camera.aspect
+    );
+
+    camera.position.set(0, 5.8, distance);
+
+    controls.target.set(0, 4.8, 0);
+
+    controls.autoRotate = true;
+
+    controls.update();
+}
+
+resetCamera();
 
 const tree = new THREE.Group();
 scene.add(tree);
 
 const clock = new THREE.Clock();
 
-const HEIGHT = 9;
-const WIDTH = 3.5;
-const COUNT = 180000;
+let spiralStart = 4;
+let lastSpiral = 4;
 
-let colorMode = 0;
-let waveStart = 1;
-let lastWave = 0;
+// ============================================
+// NATURAL TREE SHAPE
+// ============================================
 
-// ==========================================
-// PARTICLE TREE
-// ==========================================
+function treeRadius(h, angle) {
+
+    const t = Math.max(
+        0, Math.min(h / HEIGHT, 1)
+    );
+
+    const layer = (t * 12) % 1;
+
+    const envelope =
+        WIDTH * Math.pow(1 - t, 0.85);
+
+    const branches =
+        0.67 + 0.33 * Math.pow(1 - layer, 1.8);
+
+    const irregular =
+        1
+        + 0.09 * Math.sin(angle * 9 + h * 2)
+        + 0.05 * Math.cos(angle * 17 - h * 3);
+
+    return envelope * branches * irregular;
+}
+
+// ============================================
+// 350,000 PIXEL PARTICLES
+// ============================================
 
 const positions = new Float32Array(COUNT * 3);
 const origins = new Float32Array(COUNT * 3);
 const seeds = new Float32Array(COUNT);
 const sizes = new Float32Array(COUNT);
 
-function treeRadius(h, angle) {
-
-    const t = h / HEIGHT;
-
-    const layers = 11;
-    const layer = (t * layers) % 1;
-
-    const envelope = WIDTH * Math.pow(1 - t, 0.87);
-
-    const branch = 0.62 + 0.38 * Math.pow(1 - layer, 1.7);
-
-    const irregular =
-        1 + 0.10 * Math.sin(angle * 9 + h * 2)
-          + 0.05 * Math.cos(angle * 17 - h * 3);
-
-    return envelope * branch * irregular;
-}
-
 for (let i = 0; i < COUNT; i++) {
 
-    const h = Math.pow(Math.random(), 1.35) * HEIGHT;
+    const h = Math.pow(Math.random(), 1.3) * HEIGHT;
+
     const angle = Math.random() * Math.PI * 2;
 
-    const radius = treeRadius(h, angle)
-        * Math.pow(Math.random(), 0.32);
+    const radius =
+        treeRadius(h, angle)
+        * Math.pow(Math.random(), 0.28);
 
-    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3] =
+        Math.cos(angle) * radius;
 
     positions[i * 3 + 1] =
-        h + 0.5 - 0.15 * Math.random();
+        h + 0.5;
 
     positions[i * 3 + 2] =
         Math.sin(angle) * radius;
 
     origins[i * 3] =
-        (Math.random() - 0.5) * 24;
+        (Math.random() - 0.5) * 28;
 
     origins[i * 3 + 1] =
-        Math.random() * 17;
+        Math.random() * 20;
 
     origins[i * 3 + 2] =
-        (Math.random() - 0.5) * 24;
+        (Math.random() - 0.5) * 28;
 
     seeds[i] = Math.random();
 
-    sizes[i] = 0.55 + Math.random() * 1.15;
+    sizes[i] =
+        0.45 + Math.random() * 0.9;
 }
 
 const geometry = new THREE.BufferGeometry();
@@ -296,9 +481,13 @@ geometry.setAttribute(
 const uniforms = {
 
     uTime: { value: 0 },
+
     uMode: { value: 0 },
-    uWave: { value: 20 },
-    uPixelRatio: { value: renderer.getPixelRatio() }
+
+    uPixelRatio: {
+        value: renderer.getPixelRatio()
+    }
+
 };
 
 const material = new THREE.ShaderMaterial({
@@ -306,6 +495,7 @@ const material = new THREE.ShaderMaterial({
     uniforms,
 
     vertexShader: `
+
         uniform float uTime;
         uniform float uPixelRatio;
 
@@ -320,38 +510,47 @@ const material = new THREE.ShaderMaterial({
         void main() {
 
             float reveal = clamp(
-                (uTime - position.y * 0.17) / 3.0,
+                (uTime - position.y * 0.15) / 3.0,
                 0.0,
                 1.0
             );
 
-            reveal = reveal * reveal * (3.0 - 2.0 * reveal);
+            reveal =
+                reveal * reveal * (3.0 - 2.0 * reveal);
 
             vec3 p = mix(aOrigin, position, reveal);
 
-            p.x += sin(uTime * 0.8 + aSeed * 60.0) * 0.013;
-            p.z += cos(uTime * 0.8 + aSeed * 60.0) * 0.013;
+            p.x += sin(
+                uTime * 0.9 + aSeed * 90.0
+            ) * 0.012;
+
+            p.z += cos(
+                uTime * 0.9 + aSeed * 90.0
+            ) * 0.012;
 
             vHeight = position.y;
             vSeed = aSeed;
             vAngle = atan(position.z, position.x);
 
-            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vec4 mv =
+                modelViewMatrix * vec4(p, 1.0);
 
-            gl_Position = projectionMatrix * mv;
+            gl_Position =
+                projectionMatrix * mv;
 
             gl_PointSize = clamp(
                 aSize * 19.0 / max(1.0, -mv.z),
-                0.7,
-                4.0
+                0.65,
+                3.5
             ) * uPixelRatio;
         }
+
     `,
 
     fragmentShader: `
+
         uniform float uTime;
         uniform float uMode;
-        uniform float uWave;
 
         varying float vHeight;
         varying float vSeed;
@@ -374,81 +573,101 @@ const material = new THREE.ShaderMaterial({
             );
         }
 
+        vec3 palette(float mode) {
+
+            float s = pow(vSeed, 1.8);
+
+            if (mode < 0.5) {
+
+                return mix(
+                    vec3(0.025, 0.08, 0.025),
+                    vec3(0.55, 0.68, 0.23),
+                    s
+                );
+            }
+
+            if (mode < 1.5) {
+
+                return mix(
+                    vec3(0.12, 0.06, 0.015),
+                    vec3(0.98, 0.78, 0.38),
+                    s
+                );
+            }
+
+            if (mode < 2.5) {
+
+                return mix(
+                    vec3(0.02, 0.07, 0.16),
+                    vec3(0.62, 0.90, 1.0),
+                    s
+                );
+            }
+
+            if (mode < 3.5) {
+
+                return mix(
+                    vec3(0.13, 0.01, 0.02),
+                    vec3(0.98, 0.24, 0.19),
+                    s
+                );
+            }
+
+            if (mode < 4.5) {
+
+                return mix(
+                    vec3(0.06, 0.02, 0.14),
+                    vec3(0.78, 0.44, 0.98),
+                    s
+                );
+            }
+
+            return hsv(vec3(
+                fract(
+                    vHeight * 0.12
+                    + vAngle * 0.08
+                    + uTime * 0.035
+                ),
+                0.75,
+                0.18 + vSeed * 0.72
+            ));
+        }
+
         void main() {
 
-            vec3 darkGreen = vec3(0.025, 0.09, 0.025);
-            vec3 lightGreen = vec3(0.48, 0.62, 0.19);
+            vec3 color;
 
-            vec3 color = mix(
-                darkGreen,
-                lightGreen,
-                pow(vSeed, 2.4)
-            );
+            if (uMode > 5.5) {
 
-            if (uMode > 0.5 && uMode < 1.5) {
+                float cycle = mod(uTime / 7.0, 6.0);
+
+                float a = floor(cycle);
+                float b = mod(a + 1.0, 6.0);
 
                 color = mix(
-                    vec3(0.14, 0.075, 0.02),
-                    vec3(0.96, 0.77, 0.37),
-                    pow(vSeed, 1.6)
+                    palette(a),
+                    palette(b),
+                    smoothstep(0.0, 1.0, fract(cycle))
                 );
+
+            } else {
+
+                color = palette(uMode);
             }
-
-            if (uMode > 1.5 && uMode < 2.5) {
-
-                color = mix(
-                    vec3(0.025, 0.08, 0.15),
-                    vec3(0.62, 0.88, 1.0),
-                    pow(vSeed, 1.7)
-                );
-            }
-
-            if (uMode > 2.5 && uMode < 3.5) {
-
-                color = mix(
-                    vec3(0.12, 0.01, 0.025),
-                    vec3(0.95, 0.25, 0.18),
-                    pow(vSeed, 1.8)
-                );
-            }
-
-            if (uMode > 3.5) {
-
-                color = hsv(vec3(
-                    fract(vHeight * 0.12 + uTime * 0.035),
-                    0.72,
-                    0.25 + vSeed * 0.65
-                ));
-            }
-
-            float wave = exp(
-                -pow((vHeight - uWave) / 0.46, 2.0)
-            );
-
-            vec3 rainbow = hsv(vec3(
-                fract(
-                    vAngle / 6.283185
-                    + vHeight * 0.13
-                    + uTime * 0.2
-                ),
-                0.78,
-                1.0
-            ));
-
-            color = mix(color, rainbow, wave);
 
             float sparkle = pow(
                 max(
                     0.0,
                     sin(uTime * 2.0 + vSeed * 900.0)
                 ),
-                18.0
+                24.0
             );
 
-            color += sparkle * vSeed * 0.22;
+            color += sparkle * vSeed * 0.28;
 
             gl_FragColor = vec4(color, 1.0);
         }
+
     `
 
 });
@@ -462,104 +681,163 @@ particles.frustumCulled = false;
 
 tree.add(particles);
 
-// ==========================================
-// DESCENDING RAINBOW RING
-// ==========================================
+// ============================================
+// RAINBOW SPIRAL
+// ============================================
 
-const waveCount = 6500;
+const spiralPositions =
+    new Float32Array(SPIRAL_COUNT * 3);
 
-const wavePositions =
-    new Float32Array(waveCount * 3);
+const spiralColors =
+    new Float32Array(SPIRAL_COUNT * 3);
 
-const waveColors =
-    new Float32Array(waveCount * 3);
+const spiralGeometry =
+    new THREE.BufferGeometry();
 
-const waveGeometry = new THREE.BufferGeometry();
-
-waveGeometry.setAttribute(
+spiralGeometry.setAttribute(
     "position",
-    new THREE.BufferAttribute(wavePositions, 3)
+    new THREE.BufferAttribute(spiralPositions, 3)
 );
 
-waveGeometry.setAttribute(
+spiralGeometry.setAttribute(
     "color",
-    new THREE.BufferAttribute(waveColors, 3)
+    new THREE.BufferAttribute(spiralColors, 3)
 );
 
-const waveRing = new THREE.Points(
-    waveGeometry,
-    new THREE.PointsMaterial({
-        size: 0.027,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.95,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
-    })
+spiralGeometry.setDrawRange(0, 0);
+
+const spiralMaterial = new THREE.PointsMaterial({
+
+    size: 0.026,
+
+    vertexColors: true,
+
+    transparent: true,
+
+    opacity: 0.95,
+
+    depthWrite: false,
+
+    blending: THREE.AdditiveBlending
+
+});
+
+const spiral = new THREE.Points(
+    spiralGeometry,
+    spiralMaterial
 );
 
-waveRing.frustumCulled = false;
-tree.add(waveRing);
+spiral.frustumCulled = false;
 
-const waveColor = new THREE.Color();
+tree.add(spiral);
 
-function updateWave(time) {
+const spiralColor = new THREE.Color();
 
-    const elapsed = time - waveStart;
+function startSpiral() {
 
-    const h = 10.1 - elapsed * 1.65;
+    spiralStart = clock.getElapsedTime();
 
-    uniforms.uWave.value = h;
-
-    waveRing.visible =
-        elapsed >= 0 && h >= 0.2 && h <= 10;
-
-    if (!waveRing.visible) return;
-
-    for (let i = 0; i < waveCount; i++) {
-
-        const a = i / waveCount * Math.PI * 2;
-
-        const band = Math.sin(i * 17.31);
-
-        const r = WIDTH
-            * Math.max(0.035, 1 - (h - 0.5) / HEIGHT)
-            + 0.12 + band * 0.09;
-
-        wavePositions[i * 3] = Math.cos(a) * r;
-
-        wavePositions[i * 3 + 1] =
-            h + Math.sin(a * 5 + time * 4) * 0.12
-            + band * 0.1;
-
-        wavePositions[i * 3 + 2] = Math.sin(a) * r;
-
-        waveColor.setHSL(
-            (i / waveCount + time * 0.15) % 1,
-            0.9,
-            0.56
-        );
-
-        waveColors[i * 3] = waveColor.r;
-        waveColors[i * 3 + 1] = waveColor.g;
-        waveColors[i * 3 + 2] = waveColor.b;
-    }
-
-    waveGeometry.attributes.position.needsUpdate = true;
-    waveGeometry.attributes.color.needsUpdate = true;
+    lastSpiral = spiralStart;
 }
 
-// ==========================================
+function updateSpiral(time) {
+
+    const elapsed = time - spiralStart;
+
+    if (elapsed < 0 || elapsed > 12) {
+
+        spiral.visible = false;
+        return;
+    }
+
+    spiral.visible = true;
+
+    const progress = Math.min(
+        elapsed / SPIRAL_DURATION,
+        1
+    );
+
+    const visibleCount = Math.floor(
+        SPIRAL_COUNT * progress
+    );
+
+    spiralGeometry.setDrawRange(
+        0,
+        visibleCount
+    );
+
+    spiralMaterial.opacity =
+        elapsed < 10
+        ? 0.95
+        : 0.95 * Math.max(0, (12 - elapsed) / 2);
+
+    for (let i = 0; i < visibleCount; i++) {
+
+        const p = i / (SPIRAL_COUNT - 1);
+
+        const h = 9.8 - p * 9.2;
+
+        const angle =
+            p * Math.PI * 2 * SPIRAL_TURNS
+            + time * 0.16;
+
+        const radius =
+            WIDTH * Math.pow(p, 0.85) + 0.17;
+
+        const spread =
+            Math.sin(i * 17.31) * 0.065;
+
+        spiralPositions[i * 3] =
+            Math.cos(angle) * (radius + spread);
+
+        spiralPositions[i * 3 + 1] =
+            h + Math.cos(i * 12.7) * 0.055;
+
+        spiralPositions[i * 3 + 2] =
+            Math.sin(angle) * (radius + spread);
+
+        const head = Math.exp(
+            -Math.pow((progress - p) / 0.025, 2)
+        );
+
+        spiralColor.setHSL(
+
+            (p * 3.5 - time * 0.12 + 10) % 1,
+
+            0.9,
+
+            0.5 + head * 0.3
+
+        );
+
+        spiralColors[i * 3] = spiralColor.r;
+
+        spiralColors[i * 3 + 1] = spiralColor.g;
+
+        spiralColors[i * 3 + 2] = spiralColor.b;
+    }
+
+    spiralGeometry.attributes.position.needsUpdate = true;
+
+    spiralGeometry.attributes.color.needsUpdate = true;
+}
+
+// ============================================
 // GOLDEN MAGIC CIRCLE
-// ==========================================
+// ============================================
 
 const circle = new THREE.Group();
+
 scene.add(circle);
 
 const goldMaterial = new THREE.LineBasicMaterial({
+
     color: 0xc6a15b,
+
     transparent: true,
+
     opacity: 0.65
+
 });
 
 function makeCircle(radius) {
@@ -571,91 +849,123 @@ function makeCircle(radius) {
         const a = i / 360 * Math.PI * 2;
 
         points.push(new THREE.Vector3(
+
             Math.cos(a) * radius,
+
             0.03,
+
             Math.sin(a) * radius
+
         ));
     }
 
     circle.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(points),
+
+        new THREE.BufferGeometry()
+            .setFromPoints(points),
+
         goldMaterial
+
     ));
 }
 
-[3.65, 3.8, 4.1, 4.65, 4.8, 5.1].forEach(makeCircle);
+[3.8, 3.95, 4.25, 4.8, 5.0, 5.3]
+    .forEach(makeCircle);
 
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 24; i++) {
 
-    const a = i / 12 * Math.PI * 2;
+    const a = i / 24 * Math.PI * 2;
 
     const points = [
+
         new THREE.Vector3(
-            Math.cos(a) * 3.8,
+            Math.cos(a) * 4.25,
             0.04,
-            Math.sin(a) * 3.8
+            Math.sin(a) * 4.25
         ),
+
         new THREE.Vector3(
-            Math.cos(a + 0.13) * 4.65,
+            Math.cos(a + 0.13) * 4.8,
             0.04,
-            Math.sin(a + 0.13) * 4.65
+            Math.sin(a + 0.13) * 4.8
         ),
+
         new THREE.Vector3(
-            Math.cos(a + 0.26) * 3.8,
+            Math.cos(a + 0.26) * 4.25,
             0.04,
-            Math.sin(a + 0.26) * 3.8
+            Math.sin(a + 0.26) * 4.25
         )
+
     ];
 
     circle.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(points),
+
+        new THREE.BufferGeometry()
+            .setFromPoints(points),
+
         goldMaterial
+
     ));
 }
 
-const runeCanvas = document.createElement("canvas");
+const runeCanvas =
+    document.createElement("canvas");
+
 runeCanvas.width = runeCanvas.height = 1024;
 
 const ctx = runeCanvas.getContext("2d");
 
 ctx.translate(512, 512);
+
 ctx.fillStyle = "#c6a15b";
-ctx.font = "24px Georgia";
+
+ctx.font = "25px Georgia";
+
 ctx.textAlign = "center";
 
-const runes = "✧ A ✦ M ✧ O ✦ R ✧ E ✦ N ✧ O ✦ E ✧ L ".repeat(3);
+const runes =
+    "✧ A ✦ M ✧ O ✦ R ✧ E ✦ N ✧ O ✦ E ✧ L ".repeat(3);
 
 for (let i = 0; i < runes.length; i++) {
 
     ctx.save();
 
-    ctx.rotate(i / runes.length * Math.PI * 2);
+    ctx.rotate(
+        i / runes.length * Math.PI * 2
+    );
 
     ctx.fillText(runes[i], 0, -445);
 
     ctx.restore();
 }
 
-const runeTexture = new THREE.CanvasTexture(runeCanvas);
-
 const runePlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(10.2, 10.2),
+
+    new THREE.PlaneGeometry(10.6, 10.6),
+
     new THREE.MeshBasicMaterial({
-        map: runeTexture,
+
+        map: new THREE.CanvasTexture(runeCanvas),
+
         transparent: true,
+
         depthWrite: false,
-        opacity: 0.85,
+
         side: THREE.DoubleSide
+
     })
+
 );
 
 runePlane.rotation.x = -Math.PI / 2;
+
 runePlane.position.y = 0.05;
+
 circle.add(runePlane);
 
-// ==========================================
-// GOLDEN PARTICLE STAR
-// ==========================================
+// ============================================
+// PARTICLE STAR
+// ============================================
 
 const starPositions = [];
 
@@ -663,95 +973,132 @@ const starVertices = [];
 
 for (let i = 0; i < 10; i++) {
 
-    const a = Math.PI / 2 + i * Math.PI / 5;
+    const a =
+        Math.PI / 2 + i * Math.PI / 5;
 
-    const r = i % 2 === 0 ? 0.62 : 0.26;
+    const r =
+        i % 2 === 0 ? 0.62 : 0.26;
 
-    starVertices.push(
-        new THREE.Vector2(
-            Math.cos(a) * r,
-            Math.sin(a) * r
-        )
-    );
+    starVertices.push(new THREE.Vector2(
+
+        Math.cos(a) * r,
+
+        Math.sin(a) * r
+
+    ));
 }
 
-for (let i = 0; i < 5000; i++) {
+for (let i = 0; i < 10000; i++) {
 
     const edge = Math.floor(Math.random() * 10);
 
     const a = starVertices[edge];
+
     const b = starVertices[(edge + 1) % 10];
 
     const t = Math.random();
+
     const r = Math.sqrt(Math.random());
 
     starPositions.push(
+
         (a.x * t + b.x * (1 - t)) * r,
+
         (a.y * t + b.y * (1 - t)) * r,
+
         (Math.random() - 0.5) * 0.12
+
     );
 }
 
 const starGeometry = new THREE.BufferGeometry();
 
 starGeometry.setAttribute(
+
     "position",
-    new THREE.Float32BufferAttribute(starPositions, 3)
+
+    new THREE.Float32BufferAttribute(
+        starPositions, 3
+    )
+
 );
 
 const star = new THREE.Points(
+
     starGeometry,
+
     new THREE.PointsMaterial({
+
         color: 0xffd68a,
-        size: 0.023,
+
+        size: 0.017,
+
         transparent: true,
-        opacity: 0.9
+
+        opacity: 0.95
+
     })
+
 );
 
 star.position.y = 10;
+
 tree.add(star);
 
-// ==========================================
-// SNOW & STARDUST
-// ==========================================
+// ============================================
+// STARDUST
+// ============================================
 
-const snowPositions = new Float32Array(6000 * 3);
+const SNOW_COUNT = 10000;
 
-for (let i = 0; i < 6000; i++) {
+const snowPositions =
+    new Float32Array(SNOW_COUNT * 3);
+
+for (let i = 0; i < SNOW_COUNT; i++) {
 
     snowPositions[i * 3] =
-        (Math.random() - 0.5) * 45;
+        (Math.random() - 0.5) * 48;
 
     snowPositions[i * 3 + 1] =
-        Math.random() * 24;
+        Math.random() * 25;
 
     snowPositions[i * 3 + 2] =
-        (Math.random() - 0.5) * 45;
+        (Math.random() - 0.5) * 48;
 }
 
 const snowGeometry = new THREE.BufferGeometry();
 
 snowGeometry.setAttribute(
+
     "position",
+
     new THREE.BufferAttribute(snowPositions, 3)
+
 );
 
 const snow = new THREE.Points(
+
     snowGeometry,
+
     new THREE.PointsMaterial({
+
         color: 0xb7b6a0,
-        size: 0.023,
+
+        size: 0.018,
+
         transparent: true,
+
         opacity: 0.45
+
     })
+
 );
 
 scene.add(snow);
 
-// ==========================================
+// ============================================
 // GIFT BOXES
-// ==========================================
+// ============================================
 
 for (let i = 0; i < 9; i++) {
 
@@ -760,39 +1107,61 @@ for (let i = 0; i < 9; i++) {
     const s = 0.35 + Math.random() * 0.4;
 
     const giftColor = [
+
         0x681b24,
+
         0x284331,
+
         0x9c783b
+
     ][i % 3];
 
     gift.add(new THREE.Mesh(
+
         new THREE.BoxGeometry(s, s, s),
+
         new THREE.MeshBasicMaterial({
+
             color: giftColor
+
         })
+
     ));
 
     const ribbon = new THREE.Mesh(
+
         new THREE.BoxGeometry(
-            s * 0.14, s * 1.015, s * 1.015
+            s * 0.14,
+            s * 1.015,
+            s * 1.015
         ),
+
         new THREE.MeshBasicMaterial({
+
             color: 0xc8a96b
+
         })
+
     );
 
     gift.add(ribbon);
 
     const ribbon2 = ribbon.clone();
+
     ribbon2.rotation.y = Math.PI / 2;
+
     gift.add(ribbon2);
 
     const a = i / 9 * Math.PI * 2;
 
     gift.position.set(
-        Math.cos(a) * 2.9,
+
+        Math.cos(a) * 3,
+
         s / 2,
-        Math.sin(a) * 2.9
+
+        Math.sin(a) * 3
+
     );
 
     gift.rotation.y = a;
@@ -800,230 +1169,796 @@ for (let i = 0; i < 9; i++) {
     tree.add(gift);
 }
 
-// ==========================================
-// CUSTOM PHOTOS
-// ==========================================
+// ============================================
+// LOCAL PHOTO DATABASE
+// ============================================
+
+let db = null;
+
+function openDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            "ChristmasMemoriesV4", 1
+        );
+
+        request.onupgradeneeded = function(e) {
+
+            const database = e.target.result;
+
+            if (!database.objectStoreNames.contains("photos")) {
+
+                database.createObjectStore(
+                    "photos",
+                    { keyPath: "id" }
+                );
+            }
+        };
+
+        request.onsuccess = function(e) {
+
+            db = e.target.result;
+
+            resolve(db);
+        };
+
+        request.onerror = reject;
+    });
+}
+
+function databaseWrite(action, value) {
+
+    return new Promise((resolve, reject) => {
+
+        if (!db) {
+
+            reject(new Error("Database unavailable"));
+            return;
+        }
+
+        const tx = db.transaction(
+            "photos", "readwrite"
+        );
+
+        const store = tx.objectStore("photos");
+
+        if (action === "put") store.put(value);
+
+        if (action === "delete") store.delete(value);
+
+        if (action === "clear") store.clear();
+
+        tx.oncomplete = resolve;
+
+        tx.onerror = reject;
+
+        tx.onabort = reject;
+    });
+}
+
+function loadDatabasePhotos() {
+
+    return new Promise((resolve, reject) => {
+
+        const tx = db.transaction(
+            "photos", "readonly"
+        );
+
+        const request =
+            tx.objectStore("photos").getAll();
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+        };
+
+        request.onerror = reject;
+    });
+}
+
+function getHiddenPhotos() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem("hiddenChristmasPhotos")
+            || "[]"
+        );
+
+    } catch {
+
+        return [];
+    }
+}
+
+function hidePermanentPhoto(url) {
+
+    const hidden = getHiddenPhotos();
+
+    if (!hidden.includes(url)) {
+
+        hidden.push(url);
+    }
+
+    localStorage.setItem(
+
+        "hiddenChristmasPhotos",
+
+        JSON.stringify(hidden)
+
+    );
+}
+
+// ============================================
+// PHOTO SYSTEM
+// ============================================
 
 const photos = [];
 
 const photoGroup = new THREE.Group();
+
 tree.add(photoGroup);
 
 const textureLoader = new THREE.TextureLoader();
 
-// ADD YOUR PERMANENT PHOTOS HERE
-
-const savedPhotos = [
-
-    // "photos/1.jpg",
-    // "photos/2.jpg",
-    // "photos/3.jpg",
-    // "photos/4.jpg",
-
-];
+let selectedPhoto = null;
 
 function arrangePhotos() {
 
     photos.forEach((photo, i) => {
 
-        const h = 1.4 + (
-            (i * 0.61803398875) % 1
-        ) * 6.3;
+        const h =
+            1.4 + ((i * 0.61803398875) % 1) * 6.3;
 
         const a = i * 2.399963;
 
-        const r = treeRadius(h, a) + 0.42;
+        const r =
+            WIDTH * Math.pow(1 - h / HEIGHT, 0.85)
+            + 0.5;
 
-        photo.position.set(
+        photo.frame.position.set(
+
             Math.cos(a) * r,
+
             h + 0.5,
+
             Math.sin(a) * r
+
         );
     });
 }
 
-function addPhoto(url) {
+function addPhoto(record) {
 
-    textureLoader.load(url, function(texture) {
+    return new Promise((resolve, reject) => {
 
-        const aspect =
-            texture.image.width / texture.image.height;
+        textureLoader.load(
 
-        const w = aspect >= 1 ? 0.95 : 0.95 * aspect;
-        const h = aspect >= 1 ? 0.95 / aspect : 0.95;
+            record.url,
 
-        const frame = new THREE.Group();
+            function(texture) {
 
-        const border = new THREE.Mesh(
-            new THREE.PlaneGeometry(
-                w + 0.09,
-                h + 0.13
-            ),
-            new THREE.MeshBasicMaterial({
-                color: 0xd9c8a4,
-                side: THREE.DoubleSide
-            })
+                texture.minFilter = THREE.LinearFilter;
+
+                const aspect =
+                    texture.image.width /
+                    texture.image.height;
+
+                const w =
+                    aspect >= 1 ? 0.9 : 0.9 * aspect;
+
+                const h =
+                    aspect >= 1 ? 0.9 / aspect : 0.9;
+
+                const frame = new THREE.Group();
+
+                const border = new THREE.Mesh(
+
+                    new THREE.PlaneGeometry(
+                        w + 0.09,
+                        h + 0.13
+                    ),
+
+                    new THREE.MeshBasicMaterial({
+
+                        color: 0xd9c8a4,
+
+                        side: THREE.DoubleSide
+
+                    })
+
+                );
+
+                frame.add(border);
+
+                const image = new THREE.Mesh(
+
+                    new THREE.PlaneGeometry(w, h),
+
+                    new THREE.MeshBasicMaterial({
+
+                        map: texture,
+
+                        side: THREE.DoubleSide
+
+                    })
+
+                );
+
+                image.position.z = 0.015;
+
+                image.userData.photoId = record.id;
+
+                frame.add(image);
+
+                photoGroup.add(frame);
+
+                photos.push({
+
+                    ...record,
+
+                    frame,
+
+                    texture
+
+                });
+
+                arrangePhotos();
+
+                resolve();
+
+            },
+
+            undefined,
+
+            reject
         );
-
-        frame.add(border);
-
-        const image = new THREE.Mesh(
-            new THREE.PlaneGeometry(w, h),
-            new THREE.MeshBasicMaterial({
-                map: texture,
-                side: THREE.DoubleSide
-            })
-        );
-
-        image.position.z = 0.012;
-
-        image.userData.photoURL = url;
-
-        frame.add(image);
-
-        photoGroup.add(frame);
-        photos.push(frame);
-
-        arrangePhotos();
-
-    }, undefined, function() {
-
-        console.warn("Could not load photo:", url);
-
     });
 }
 
-savedPhotos.forEach(addPhoto);
+// ============================================
+// UPLOAD AND RESIZE PHOTOS
+// ============================================
 
-document.getElementById("fileInput")
-    .addEventListener("change", function(event) {
+function resizePhoto(file) {
 
-        for (const file of event.target.files) {
+    return new Promise((resolve, reject) => {
 
-            const reader = new FileReader();
+        const reader = new FileReader();
 
-            reader.onload = function(e) {
-                addPhoto(e.target.result);
+        reader.onload = function(e) {
+
+            const img = new Image();
+
+            img.onload = function() {
+
+                const maxSize = 1600;
+
+                const scale = Math.min(
+
+                    1,
+
+                    maxSize / Math.max(
+                        img.width, img.height
+                    )
+
+                );
+
+                const canvas =
+                    document.createElement("canvas");
+
+                canvas.width =
+                    Math.max(1, Math.round(img.width * scale));
+
+                canvas.height =
+                    Math.max(1, Math.round(img.height * scale));
+
+                canvas.getContext("2d").drawImage(
+
+                    img,
+
+                    0, 0,
+
+                    canvas.width,
+
+                    canvas.height
+
+                );
+
+                resolve(
+                    canvas.toDataURL("image/jpeg", 0.88)
+                );
             };
 
-            reader.readAsDataURL(file);
+            img.onerror = reject;
+
+            img.src = e.target.result;
+        };
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+    });
+}
+
+document.getElementById("fileInput")
+    .addEventListener("change", async function(e) {
+
+        const files = Array.from(e.target.files);
+
+        let added = 0;
+        let saved = 0;
+
+        for (const file of files) {
+
+            try {
+
+                const url = await resizePhoto(file);
+
+                const record = {
+
+                    id: Date.now().toString()
+                        + Math.random().toString(36).slice(2),
+
+                    url,
+
+                    name: file.name,
+
+                    permanent: false
+
+                };
+
+                await addPhoto(record);
+
+                added++;
+
+                try {
+
+                    await databaseWrite("put", record);
+
+                    saved++;
+
+                } catch {
+
+                    console.warn("Local save failed");
+                }
+
+            } catch {
+
+                console.warn("Cannot load", file.name);
+            }
         }
 
-        event.target.value = "";
+        showNotice(
+
+            added + " photo(s) added. "
+            + saved + " saved on this browser."
+
+        );
+
+        e.target.value = "";
     });
 
-// ==========================================
-// PHOTO VIEWER
-// ==========================================
+// ============================================
+// DELETE PHOTOS
+// ============================================
 
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
+async function removePhoto(id) {
 
-let startX = 0;
-let startY = 0;
-let wasDragging = false;
+    const index = photos.findIndex(
 
-renderer.domElement.addEventListener(
-    "pointerdown",
-    function(e) {
+        photo => photo.id === id
 
-        startX = e.clientX;
-        startY = e.clientY;
-        wasDragging = false;
-    }
-);
+    );
 
-renderer.domElement.addEventListener(
-    "pointermove",
-    function(e) {
+    if (index === -1) return false;
 
-        if (Math.hypot(
-            e.clientX - startX,
-            e.clientY - startY
-        ) > 8) {
+    const photo = photos[index];
 
-            wasDragging = true;
+    try {
+
+        if (photo.permanent) {
+
+            hidePermanentPhoto(photo.url);
+
+        } else if (db) {
+
+            await databaseWrite("delete", photo.id);
         }
+
+    } catch {
+
+        showNotice("Could not save deletion.");
+
+        return false;
     }
-);
 
-renderer.domElement.addEventListener(
-    "pointerup",
-    function(e) {
+    photoGroup.remove(photo.frame);
 
-        if (wasDragging) return;
+    photo.frame.traverse(object => {
 
-        mouse.x = e.clientX / innerWidth * 2 - 1;
-        mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+        if (object.geometry) {
 
-        raycaster.setFromCamera(mouse, camera);
-
-        const hits = raycaster.intersectObjects(
-            photoGroup.children,
-            true
-        );
-
-        const hit = hits.find(
-            item => item.object.userData.photoURL
-        );
-
-        if (hit) {
-
-            document.getElementById("largePhoto").src =
-                hit.object.userData.photoURL;
-
-            document.getElementById("viewer")
-                .style.display = "flex";
-
-            controls.autoRotate = false;
+            object.geometry.dispose();
         }
+
+        if (object.material) {
+
+            object.material.dispose();
+        }
+    });
+
+    photo.texture.dispose();
+
+    photos.splice(index, 1);
+
+    arrangePhotos();
+
+    return true;
+}
+
+async function deleteSelectedPhoto() {
+
+    if (!selectedPhoto) return;
+
+    if (!confirm("Delete this photo from the tree?")) {
+
+        return;
     }
-);
 
-function closePhoto() {
+    const removed =
+        await removePhoto(selectedPhoto);
 
-    document.getElementById("viewer")
+    if (removed) {
+
+        closePhoto();
+
+        showNotice("Photo deleted.");
+    }
+}
+
+async function deleteAllPhotos() {
+
+    if (!confirm("Delete all photos from this tree?")) {
+
+        return;
+    }
+
+    const ids = photos.map(photo => photo.id);
+
+    let deleted = 0;
+
+    for (const id of ids) {
+
+        if (await removePhoto(id)) deleted++;
+    }
+
+    renderPhotoList();
+
+    showNotice(deleted + " photo(s) deleted.");
+}
+
+// ============================================
+// PHOTO MANAGER
+// ============================================
+
+function renderPhotoList() {
+
+    const list = document.getElementById("photoList");
+
+    list.innerHTML = "";
+
+    if (photos.length === 0) {
+
+        list.textContent = "No photos yet.";
+
+        return;
+    }
+
+    photos.forEach(photo => {
+
+        const card = document.createElement("div");
+
+        card.className = "photo-card";
+
+        const img = document.createElement("img");
+
+        img.src = photo.url;
+
+        card.appendChild(img);
+
+        const name = document.createElement("p");
+
+        name.style.fontSize = "11px";
+
+        name.style.overflowWrap = "anywhere";
+
+        name.textContent = photo.name || "Memory";
+
+        card.appendChild(name);
+
+        const button = document.createElement("button");
+
+        button.className = "danger";
+
+        button.textContent = "DELETE";
+
+        button.onclick = async function() {
+
+            if (!confirm("Delete this photo?")) return;
+
+            if (await removePhoto(photo.id)) {
+
+                renderPhotoList();
+
+                showNotice("Photo deleted.");
+            }
+        };
+
+        card.appendChild(button);
+
+        list.appendChild(card);
+    });
+}
+
+function openManager() {
+
+    renderPhotoList();
+
+    document.getElementById("manager")
+        .style.display = "block";
+
+    controls.autoRotate = false;
+}
+
+function closeManager() {
+
+    document.getElementById("manager")
         .style.display = "none";
 
     controls.autoRotate = true;
 }
 
-// ==========================================
-// USER CONTROLS
-// ==========================================
+// ============================================
+// CLICK TO VIEW PHOTOS
+// ============================================
+
+const raycaster = new THREE.Raycaster();
+
+const mouse = new THREE.Vector2();
+
+let startX = 0;
+
+let startY = 0;
+
+let wasDragging = false;
+
+renderer.domElement.addEventListener(
+
+    "pointerdown",
+
+    function(e) {
+
+        startX = e.clientX;
+
+        startY = e.clientY;
+
+        wasDragging = false;
+    }
+
+);
+
+renderer.domElement.addEventListener(
+
+    "pointermove",
+
+    function(e) {
+
+        if (Math.hypot(
+
+            e.clientX - startX,
+
+            e.clientY - startY
+
+        ) > 8) {
+
+            wasDragging = true;
+        }
+    }
+
+);
+
+renderer.domElement.addEventListener(
+
+    "pointerup",
+
+    function(e) {
+
+        if (wasDragging || !e.isPrimary) return;
+
+        mouse.x =
+            e.clientX / innerWidth * 2 - 1;
+
+        mouse.y =
+            -(e.clientY / innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+
+        const hits = raycaster.intersectObjects(
+
+            photoGroup.children,
+
+            true
+
+        );
+
+        const hit = hits.find(
+
+            item => item.object.userData.photoId
+
+        );
+
+        if (!hit) return;
+
+        const photo = photos.find(
+
+            p => p.id === hit.object.userData.photoId
+
+        );
+
+        if (!photo) return;
+
+        selectedPhoto = photo.id;
+
+        document.getElementById("largePhoto")
+            .src = photo.url;
+
+        document.getElementById("viewer")
+            .style.display = "flex";
+
+        controls.autoRotate = false;
+    }
+
+);
+
+function closePhoto() {
+
+    selectedPhoto = null;
+
+    document.getElementById("viewer")
+        .style.display = "none";
+
+    document.getElementById("largePhoto")
+        .removeAttribute("src");
+
+    controls.autoRotate = true;
+}
+
+// ============================================
+// UI
+// ============================================
 
 function changeColor(mode) {
 
-    colorMode = mode;
-
     uniforms.uMode.value = mode;
 
-    rainbowWave();
+    startSpiral();
 }
 
-function rainbowWave() {
+let uiHidden = false;
 
-    waveStart = clock.getElapsedTime();
+function toggleUI() {
 
-    lastWave = waveStart;
+    uiHidden = !uiHidden;
+
+    document.getElementById("controls")
+        .style.display = uiHidden ? "none" : "flex";
+
+    document.getElementById("heading")
+        .style.display = uiHidden ? "none" : "block";
+
+    document.getElementById("hint")
+        .style.display = uiHidden ? "none" : "";
+
+    document.getElementById("toggleUI")
+        .textContent = uiHidden ? "SHOW UI" : "HIDE UI";
 }
 
-function resetCamera() {
+let noticeTimer;
 
-    camera.position.set(0, 5.4, 19);
+function showNotice(message) {
 
-    controls.target.set(0, 4.7, 0);
+    const notice = document.getElementById("notice");
 
-    controls.autoRotate = true;
+    notice.textContent = message;
 
-    controls.update();
+    notice.style.display = "block";
+
+    clearTimeout(noticeTimer);
+
+    noticeTimer = setTimeout(() => {
+
+        notice.style.display = "none";
+
+    }, 3000);
 }
 
-// ==========================================
+document.addEventListener("keydown", function(e) {
+
+    if (e.key === "Escape") {
+
+        closePhoto();
+
+        closeManager();
+    }
+});
+
+// ============================================
+// RESTORE SAVED PHOTOS
+// ============================================
+
+async function restorePhotos() {
+
+    const hidden = getHiddenPhotos();
+
+    for (const url of savedPhotos) {
+
+        if (hidden.includes(url)) continue;
+
+        try {
+
+            await addPhoto({
+
+                id: "permanent-" + url,
+
+                url,
+
+                name: url.split("/").pop(),
+
+                permanent: true
+
+            });
+
+        } catch {
+
+            console.warn("Missing photo:", url);
+        }
+    }
+
+    try {
+
+        await openDatabase();
+
+        const records = await loadDatabasePhotos();
+
+        for (const record of records) {
+
+            try {
+
+                await addPhoto(record);
+
+            } catch {
+
+                console.warn("Could not restore photo");
+            }
+        }
+
+    } catch {
+
+        showNotice("Local photo storage unavailable.");
+    }
+}
+
+restorePhotos();
+
+// ============================================
 // ANIMATION
-// ==========================================
+// ============================================
 
 const cameraWorld = new THREE.Vector3();
+
+let previousTime = 0;
 
 function animate() {
 
@@ -1031,15 +1966,22 @@ function animate() {
 
     const time = clock.getElapsedTime();
 
+    const delta = Math.min(
+        time - previousTime, 0.05
+    );
+
+    previousTime = time;
+
     uniforms.uTime.value = time;
 
-    if (time - lastWave > 10) {
+    if (time - lastSpiral > SPIRAL_REPEAT) {
 
-        waveStart = time;
-        lastWave = time;
+        spiralStart = time;
+
+        lastSpiral = time;
     }
 
-    updateWave(time);
+    updateSpiral(time);
 
     circle.rotation.y = time * 0.045;
 
@@ -1049,10 +1991,11 @@ function animate() {
 
     for (let i = 1; i < snowPositions.length; i += 3) {
 
-        snowPositions[i] -= 0.012;
+        snowPositions[i] -= delta * 0.4;
 
         if (snowPositions[i] < 0) {
-            snowPositions[i] = 24;
+
+            snowPositions[i] = 25;
         }
     }
 
@@ -1064,8 +2007,7 @@ function animate() {
 
     photos.forEach(photo => {
 
-        photo.lookAt(cameraWorld);
-
+        photo.frame.lookAt(cameraWorld);
     });
 
     renderer.render(scene, camera);
@@ -1083,5 +2025,6 @@ window.addEventListener("resize", function() {
 });
 
 </script>
+
 </body>
 </html>
