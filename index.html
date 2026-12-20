@@ -2224,7 +2224,7 @@ async function toggleMusic() {
 
         } catch {
 
-            showNotice("Please upload music.mp3 to GitHub.");
+            showNotice("Music unavailable. Check LOVE ME.mp3.mp4.");
         }
 
     } else {
@@ -2546,8 +2546,7 @@ window.addEventListener("resize",function(){
 
 </script>
 
-</body>
-</html>
+
 
 <!-- ====================================== -->
 <!-- V6 AI HAND TRACKING                    -->
@@ -2668,7 +2667,7 @@ window.addEventListener("resize",function(){
     <strong>GESTURE CONTROL</strong>
 
     <div>✊ Fist — Christmas tree</div>
-    <div>🖐 Open palm — Galaxy</div>
+    <div>🖐 Open palm — iuu húiii</div>
     <div>☝ Index — Rainbow spiral</div>
     <div>✌ Peace — Change color</div>
     <div>🤏 Pinch — Zoom</div>
@@ -2744,30 +2743,11 @@ const morphStart =
 // GALAXY PARTICLES
 // ======================================
 
-for(let i = 0; i < COUNT; i++) {
-
-    const radius =
-        Math.pow(Math.random(), 0.65) * 8;
-
-    const arm = i % 5;
-
-    const angle =
-        arm * Math.PI * 2 / 5
-        + radius * 0.75
-        + (Math.random() - 0.5) * 0.7;
-
-    galaxyPositions[i * 3] =
-        Math.cos(angle) * radius;
-
-    galaxyPositions[i * 3 + 1] =
-        4.8 + (Math.random() - 0.5)
-        * (1.5 + radius * 0.12);
-
-    galaxyPositions[i * 3 + 2] =
-        Math.sin(angle) * radius;
-
-}
-
+const tc=document.createElement('canvas'); tc.width=1200;tc.height=300;
+const tx=tc.getContext('2d');tx.font='bold 190px Georgia';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('iuu húiii',600,150);
+const pixels=tx.getImageData(0,0,1200,300).data, dots=[];
+for(let y=0;y<300;y+=2)for(let x=0;x<1200;x+=2)if(pixels[(y*1200+x)*4+3]>150)dots.push([x,y]);
+for(let i=0;i<COUNT;i++){const d=dots[i%dots.length];galaxyPositions.set([(d[0]-600)/90,4.8+(150-d[1])/90,(Math.random()-.5)*.22],i*3);}
 // ======================================
 // HEART PARTICLES
 // ======================================
@@ -2831,35 +2811,19 @@ function updateMorph(delta) {
 
     if(shapeTransition >= 1) return;
 
-    shapeTransition = Math.min(
-        1,
-        shapeTransition + delta / 2.2
-    );
-
-    const p = shapeTransition;
-
-    const ease = p * p * (3 - 2 * p);
-
-    let destination = originalPositions;
-
-    if(targetShape === "galaxy") {
-
-        destination = galaxyPositions;
+    shapeTransition=Math.min(1,shapeTransition+delta/(targetShape==='tree'?5.8:3.2));
+    const p=shapeTransition;
+    const dest=targetShape==='tree'?originalPositions:targetShape==='galaxy'?galaxyPositions:heartPositions;
+    for(let i=0;i<positions.length;i+=3){
+      const h=originalPositions[i+1]/10;
+      const q=targetShape==='tree'?Math.max(0,Math.min(1,(p-h*.43)/.57)):p;
+      const e=q*q*(3-2*q), k=Math.sin(Math.PI*q);
+      const x=morphStart[i]+(dest[i]-morphStart[i])*e, z=morphStart[i+2]+(dest[i+2]-morphStart[i+2])*e;
+      const angle=targetShape==='tree'?k*6.28*(1+h):k*1.8;
+      positions[i]=x*Math.cos(angle)-z*Math.sin(angle)+k*(targetShape==='tree'?1:5)*Math.sin(i*12.31);
+      positions[i+1]=morphStart[i+1]+(dest[i+1]-morphStart[i+1])*e-k*(targetShape==='tree'?Math.max(0,h*5): -2)*Math.sin(i*.13)**2;
+      positions[i+2]=x*Math.sin(angle)+z*Math.cos(angle)+k*2*Math.cos(i*7.1);
     }
-
-    if(targetShape === "heart") {
-
-        destination = heartPositions;
-    }
-
-    for(let i = 0; i < positions.length; i++) {
-
-        positions[i] =
-            morphStart[i]
-            + (destination[i] - morphStart[i])
-            * ease;
-    }
-
     geometry.attributes.position.needsUpdate = true;
 
     if(shapeTransition >= 1) {
@@ -3120,7 +3084,7 @@ function processSingleHand(hand) {
 
     } else if(count === 4) {
 
-        setGestureLabel("GALAXY MODE");
+        setGestureLabel("IUU HÚIII");
 
         triggerGesture("palm", () => {
 
@@ -3569,7 +3533,7 @@ function handAnimation(now) {
 
     updateMorph(delta);
 
-    const isTree = targetShape === "tree";
+    const isTree = targetShape === "tree" && shapeTransition >= 1;
 
     if(!isTree) {
 
@@ -3620,7 +3584,7 @@ const originalRender = renderer.render.bind(renderer);
 
 renderer.render = function(s, c) {
 
-    if(targetShape !== "tree") {
+    if(targetShape !== "tree" || shapeTransition < 1) {
 
         star.visible = false;
 
@@ -3631,9 +3595,11 @@ renderer.render = function(s, c) {
         circle.visible = false;
     }
 
+    if(window.sylGroup) window.sylGroup.visible = targetShape === "tree" && shapeTransition >= 1;
     originalRender(s, c);
 };
 
+window.giftShape=changeShape;
 window.addEventListener("pagehide", () => {
 
     stopHandControl();
@@ -3643,3 +3609,28 @@ window.addEventListener("pagehide", () => {
 })();
 
 </script>
+<style>
+#sylPanel{position:fixed;right:12px;top:90px;bottom:125px;width:min(360px,94vw);overflow:auto;background:#0b120ef5;border:1px solid #73664a;border-radius:12px;padding:15px;z-index:80;display:none}#sylPanel input,#sylPanel select{width:100%;margin:7px 0;accent-color:#c8a96b}#sylGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sylCard{border:1px solid #51452d;padding:8px;text-align:center;font-size:12px}.sylCard img{width:100%;height:105px;object-fit:contain}.sylCard button{width:100%;margin-top:5px}#sylPanel a{color:#e8d9b4}
+</style>
+<div id="sylPanel"><button onclick="sylPanel.style.display='none'">CLOSE ×</button><h2>Hân's little friends</h2><p>Choose one little friend at a time ♡</p><input id="sylSearch" placeholder="Search name or collection"><div id="sylGrid"></div><p><a href="https://www.sylvanianfamilies.com/" target="_blank" rel="noopener">Browse official Sylvanian collections ↗</a></p><label>Character name<input id="sylName" placeholder="Name of your little friend"></label><label>Upload one character (AI removes background)<input id="sylUpload" type="file" accept="image/*"></label><p id="sylStatus"></p><h3>On your tree</h3><select id="sylSelect"></select><div id="sylEdit"></div><button id="sylDelete">REMOVE SELECTED</button></div>
+<script>
+(()=>{
+const panel=document.getElementById('sylPanel'), grid=document.getElementById('sylGrid'), select=document.getElementById('sylSelect'), status=document.getElementById('sylStatus');
+const group=window.sylGroup=new THREE.Group();tree.add(group);
+const library=[], placed=[];let storage;
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}
+document.getElementById('controls').append(button('CUSTOM SYLVANIAN',()=>{panel.style.display='block';controls.autoRotate=false;}),button('IUU HÚIII',()=>window.giftShape('galaxy')),button('REBUILD TREE',()=>window.giftShape('tree')));
+const request=indexedDB.open('HansSylvanianV7',1);request.onupgradeneeded=()=>request.result.createObjectStore('data');request.onsuccess=()=>{storage=request.result;const r=storage.transaction('data').objectStore('data').get('state');r.onsuccess=async()=>{if(r.result){library.push(...r.result.library);for(const item of r.result.placed)await add(item,false);}render();};};
+function save(){if(storage)storage.transaction('data','readwrite').objectStore('data').put({library:library.filter(x=>x.local),placed:placed.map(({sprite,...r})=>r)},'state');}
+function render(){grid.replaceChildren();const q=document.getElementById('sylSearch').value.toLowerCase();for(const item of library.filter(x=>(x.name+' '+(x.collection||'')).toLowerCase().includes(q))){const card=document.createElement('div');card.className='sylCard';const img=new Image();img.src=item.url;img.loading='lazy';const name=document.createElement('div');name.textContent=item.name;card.append(img,name,button('+ ADD TO TREE',()=>add({...item,id:crypto.randomUUID(),h:3+Math.random()*4,a:Math.random()*360,r:.4,size:1,tilt:0})));grid.append(card);}if(!library.length)grid.textContent='Upload a little friend to start your collection.';}
+function position(o){const a=o.a*Math.PI/180,r=WIDTH*Math.pow(Math.max(0,1-o.h/HEIGHT),.85)+o.r;o.sprite.position.set(Math.cos(a)*r,o.h+.5,Math.sin(a)*r);const aspect=o.sprite.material.map.image.width/o.sprite.material.map.image.height;o.sprite.scale.set(o.size*Math.min(1,aspect),o.size*Math.min(1,1/aspect),1);o.sprite.material.rotation=o.tilt*Math.PI/180;}
+async function add(o,persist=true){try{const texture=await new THREE.TextureLoader().loadAsync(o.url);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,alphaTest:.05}));o={...o,sprite};group.add(sprite);placed.push(o);position(o);refresh(o.id);if(persist)save();}catch(e){status.textContent='Could not load character image.';}}
+function refresh(id){select.replaceChildren();for(const o of placed){const option=new Option(o.name,o.id);select.add(option);}if(id)select.value=id;edit();}
+function edit(){const el=document.getElementById('sylEdit');el.replaceChildren();const o=placed.find(x=>x.id===select.value);if(!o)return;for(const [key,label,min,max,step] of [['h','Height',0,8.8,.1],['a','Around tree',0,360,1],['r','Distance',0,2,.05],['size','Size',.2,2,.05],['tilt','Tilt',-180,180,1]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');Object.assign(input,{type:'range',min,max,step,value:o[key]});input.oninput=()=>{o[key]=+input.value;position(o);};input.onchange=save;l.append(input);el.append(l);}}
+select.onchange=edit;document.getElementById('sylDelete').onclick=()=>{const i=placed.findIndex(x=>x.id===select.value);if(i<0)return;const o=placed.splice(i,1)[0];group.remove(o.sprite);o.sprite.material.map.dispose();o.sprite.material.dispose();refresh();save();};document.getElementById('sylSearch').oninput=render;
+fetch('sylvanian/catalog.json').then(r=>r.ok?r.json():[]).then(items=>{if(Array.isArray(items))library.push(...items);render();}).catch(()=>render());
+document.getElementById('sylUpload').onchange=async e=>{const file=e.target.files[0];if(!file)return;status.textContent='Removing background… first use may take several minutes.';try{const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.8/+esm');const blob=await mod.removeBackground(file);const reader=new FileReader();reader.onload=()=>{library.push({name:document.getElementById('sylName').value.trim()||file.name.replace(/\.[^.]+$/,''),url:reader.result,local:true});save();render();status.textContent='Ready! Choose + ADD TO TREE.';};reader.readAsDataURL(blob);}catch(err){status.textContent='AI failed to load. Try again or upload an already transparent PNG.';if(file.type==='image/png'&&confirm('Use this PNG without background removal?')){const r=new FileReader();r.onload=()=>{library.push({name:document.getElementById('sylName').value||file.name,url:r.result,local:true});save();render();};r.readAsDataURL(file);}}finally{e.target.value='';}};
+render();
+})();
+</script>
+</body></html>
